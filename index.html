@@ -1,0 +1,2761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Guard | SOC Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00d4ff;
+            --primary-glow: rgba(0, 212, 255, 0.4);
+            --bg-dark: #050811;
+            --card-bg: rgba(10,15,30,0.85);
+            --border-color: rgba(0,212,255,0.2);
+            --text-main: #e0e6ed;
+            --text-dim: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(rgba(5, 8, 17, 0.85), rgba(5, 8, 17, 0.85)), 
+                        url('https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=cybersecurity%20matrix%20digital%20background%20neon%20blue%20hacker%20aesthetic&image_size=landscape_16_9');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+        .grid-overlay {
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background-image:
+                linear-gradient(var(--border-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            opacity: 0.1;
+        }
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            transition: all 0.3s ease;
+        }
+        .neon-border {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(45deg, #0088ff, #00d4ff);
+            border: none;
+            border-radius: 8px;
+            padding: 14px;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            gap:10px;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-primary:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px var(--primary);
+        }
+        .btn-secondary {
+            background: transparent;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            padding: 8px 16px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+        }
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            width: auto;
+        }
+        .input-group { margin-bottom: 20px; }
+        .input-group label {
+            display: block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .input-wrapper { position: relative; }
+        .input-wrapper i {
+            position: absolute;
+            left:15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+        }
+        .input-wrapper input, .input-wrapper select {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border:1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 15px 12px 45px;
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        .input-wrapper select {
+            padding-left: 15px;
+        }
+        .input-wrapper input:focus, .input-wrapper select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        .login-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .login-card { max-width: 450px; width: 100%; }
+        .badge-grid {
+            display: grid;
+            grid-template-columns:1fr 1fr;
+            gap:10px;
+            margin-top: 30px;
+        }
+        .badge-item {
+            background: rgba(0,212,255,0.05);
+            border:1px solid var(--border-color);
+            padding:10px;
+            border-radius:6px;
+            font-size: 0.75rem;
+            display:flex;
+            gap:8px;
+            align-items:center;
+        }
+        .badge-item i { color: var(--success); }
+        .orbitron { font-family: 'Orbitron', sans-serif; }
+        /* Dashboard */
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .stat-card { text-align: center; padding: 20px; }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+        .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+        }
+        @media (max-width: 600px) {
+            .tool-grid { grid-template-columns: 1fr; }
+        }
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-color);
+        }
+        .strength-bar {
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        .strength-fill { height: 100%; transition: all 0.5s ease; }
+        .nav-header {
+            height: 70px;
+            background: rgba(10,15,30,0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-tabs {
+            display: flex;
+            gap: 20px;
+        }
+        .nav-tab {
+            background: transparent;
+            border: none;
+            color: var(--text-dim);
+            cursor: pointer;
+            padding: 10px 0;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        .nav-tab:hover {
+            color: var(--primary);
+        }
+        .offline-badge {
+            background: var(--warning);
+            color: black;
+            font-size: 0.6rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+            margin-left: 10px;
+        }
+        .hidden { display: none !important; }
+        .check-item {
+            display: flex;
+            gap:8px;
+            font-size: 0.85rem;
+        }
+        .check-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .divider {
+            border-top:1px solid var(--border-color);
+            margin:20px 0;
+        }
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        th {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--primary);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+        tr:hover {
+            background: rgba(0, 212, 255, 0.05);
+        }
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-safe { background: var(--success); color: black; }
+        .status-suspicious { background: var(--warning); color: black; }
+        .status-danger { background: var(--danger); color: white; }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal {
+            max-width: 500px;
+            width: 90%;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="bg-canvas"></canvas>
+    <div class="grid-overlay"></div>
+
+    <!-- LOGIN PAGE -->
+    <div id="login-page">
+        <div class="login-wrapper">
+            <div class="login-card glass-card neon-border">
+                <div style="text-align:center; margin-bottom:30px">
+                    <i id="shield-icon" class="fas fa-shield-halved" style="font-size:3rem; color:var(--primary); cursor:pointer"></i>
+                    <h1 class="orbitron" style="margin-top:15px; letter-spacing:2px">SECURITY GUARD</h1>
+                    <p style="color:var(--text-dim); font-size:0.8rem; margin-top:5px">Neural Threat Intelligence</p>
+                </div>
+                
+                <h2 id="form-title" class="orbitron" style="text-align:center; margin-bottom:15px; font-size:1.2rem">LOGIN</h2>
+                <p id="login-message" class="orbitron" style="color:var(--danger); text-align:center; margin-bottom:15px; font-size:0.9rem"></p>
+                
+                <form id="login-form">
+                    <div class="input-group">
+                        <label>Terminal ID (Email)</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-envelope"></i>
+                            <input id="email-input" type="email" placeholder="analyst@soc.int" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Access Key (Password)</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock"></i>
+                            <input id="password-input" type="password" placeholder="••••••••" required>
+                        </div>
+                    </div>
+                    <button id="submit-btn" type="submit" class="btn-primary">
+                        <i class="fas fa-fingerprint"></i> <span id="btn-text">SECURE ACCESS</span>
+                    </button>
+                </form>
+                
+                <div style="text-align:center; margin-top:15px">
+                    <button id="forgot-btn" class="btn-secondary">Forgot Password?</button>
+                </div>
+                
+                <div class="divider"></div>
+                
+                <div style="text-align:center">
+                    <p style="color:var(--text-dim); margin-bottom:10px">Don't have an account?</p>
+                    <button id="toggle-register" class="btn-outline">REGISTER NEW USER</button>
+                </div>
+                
+                <div class="badge-grid">
+                    <div class="badge-item"><i class="fas fa-shield-check"></i> AES-256</div>
+                    <div class="badge-item"><i class="fas fa-satellite-dish"></i> SOC-LIVE</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div id="dashboard-page" class="hidden">
+        <nav class="nav-header">
+            <div style="display:flex; align-items:center; gap:15px">
+                <i class="fas fa-shield-virus" style="color:var(--primary); font-size:1.8rem"></i>
+                <span class="orbitron" style="letter-spacing:1px; color:var(--primary)">SOC TERMINAL v2.0</span>
+                <span id="status-badge" class="offline-badge">OPTIMAL</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:20px">
+                <div style="text-align:right; line-height:1">
+                    <div id="user-name" class="orbitron" style="font-size:0.9rem">ADMIN</div>
+                    <div id="user-role" style="font-size:0.6rem; color:var(--text-dim)">System Admin</div>
+                </div>
+                <button id="logout-btn" class="btn-primary" style="width:auto; padding:8px 15px; font-size:0.7rem">
+                    DISCONNECT
+                </button>
+            </div>
+        </nav>
+
+        <!-- Admin Tabs -->
+        <div id="admin-tabs" class="nav-tabs" style="background: rgba(10,15,30,0.8); padding: 0 40px; border-bottom: 1px solid var(--border-color); display: none;">
+            <button class="nav-tab active" data-tab="overview">Overview</button>
+            <button class="nav-tab" data-tab="users">Users</button>
+            <button class="nav-tab" data-tab="phishing-reports">Phishing Reports</button>
+            <button class="nav-tab" data-tab="password-stats">Password Stats</button>
+            <button class="nav-tab" data-tab="activity-logs">Activity Logs</button>
+            <button class="nav-tab" data-tab="settings">Settings</button>
+            <button class="nav-tab" data-tab="chat">Chat</button>
+            <button class="nav-tab" data-tab="profile">Profile</button>
+        </div>
+
+        <!-- User Tabs -->
+        <div id="user-tabs" class="nav-tabs" style="background: rgba(10,15,30,0.8); padding: 0 40px; border-bottom: 1px solid var(--border-color); display: none;">
+            <button class="nav-tab active" data-tab="tools">Tools</button>
+            <button class="nav-tab" data-tab="history">Scan History</button>
+            <button class="nav-tab" data-tab="chat">Chat with Admin</button>
+            <button class="nav-tab" data-tab="profile">Profile</button>
+        </div>
+
+        <main class="dashboard-container">
+            <!-- Overview Tab (Admin & User) -->
+            <div id="tab-overview" class="tab-content">
+                <div class="stats-grid">
+                    <div class="glass-card stat-card">
+                        <div class="stat-label">System Status</div>
+                        <div id="stat-status" class="stat-value" style="color:var(--success)">OPTIMAL</div>
+                    </div>
+                    <div class="glass-card stat-card">
+                        <div class="stat-label">Total Users</div>
+                        <div id="stat-users" class="stat-value">1</div>
+                    </div>
+                    <div class="glass-card stat-card">
+                        <div class="stat-label">Login Attempts</div>
+                        <div id="stat-attempts" class="stat-value">0</div>
+                    </div>
+                    <div class="glass-card stat-card">
+                        <div class="stat-label">Successful Logins</div>
+                        <div id="stat-success" class="stat-value" style="color:var(--success)">0</div>
+                    </div>
+                    <div class="glass-card stat-card">
+                        <div class="stat-label">Failed Logins</div>
+                        <div id="stat-failed" class="stat-value" style="color:var(--danger)">0</div>
+                    </div>
+                    <div class="glass-card stat-card">
+                        <div class="stat-label">URLs Scanned</div>
+                        <div id="stat-urls" class="stat-value">0</div>
+                    </div>
+                    <div class="glass-card stat-card">
+                        <div class="stat-label">Threats Blocked</div>
+                        <div id="stat-threats" class="stat-value" style="color:var(--danger)">0</div>
+                    </div>
+                    <div class="glass-card stat-card">
+                        <div class="stat-label">Passwords Analyzed</div>
+                        <div id="stat-passwords" class="stat-value">0</div>
+                    </div>
+                </div>
+                <div class="tool-grid">
+                    <!-- PASSWORD TOOL -->
+                    <div class="glass-card">
+                        <h3 class="orbitron"><i class="fas fa-key" style="color:var(--primary); margin-right:10px"></i>PASS-ANALYZER</h3>
+                        <div class="input-group" style="margin-top:20px">
+                            <div class="input-wrapper">
+                                <i class="fas fa-vault"></i>
+                                <input id="password-check-input" type="text" placeholder="Enter password to test...">
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:10px">
+                            <button id="analyze-btn" class="btn-primary">RUN HEURISTICS</button>
+                            <button id="gen-pass-btn" class="btn-outline"><i class="fas fa-dice"></i> GENERATE</button>
+                        </div>
+                        <div id="password-result" class="result-box hidden">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:10px">
+                                <span id="pass-label" class="orbitron" style="color:var(--danger)">WEAK</span>
+                                <span id="pass-score" class="orbitron">0/5</span>
+                            </div>
+                            <div class="strength-bar">
+                                <div id="pass-fill" class="strength-fill" style="width:0; background:var(--danger)"></div>
+                            </div>
+                            <div id="pass-time-to-crack" style="margin:15px 0; padding:10px; background:rgba(255,255,255,0.05); border-radius:5px;"></div>
+                            <div id="pass-checks" class="check-grid"></div>
+                        </div>
+                    </div>
+                    <!-- PHISHING TOOL -->
+                    <div class="glass-card">
+                        <h3 class="orbitron"><i class="fas fa-fish" style="color:var(--primary); margin-right:10px"></i>PHISHING SCANNER</h3>
+                        <div class="input-group" style="margin-top:20px">
+                            <div class="input-wrapper">
+                                <i class="fas fa-link"></i>
+                                <input id="phish-url-input" type="text" placeholder="Enter URL to scan...">
+                            </div>
+                        </div>
+                        <button id="scan-btn" class="btn-primary">SCAN URL</button>
+                        <div id="phish-result" class="result-box hidden">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:10px">
+                                <span id="phish-status" class="orbitron" style="color:var(--success)">LIKELY SAFE</span>
+                                <span id="phish-score" class="orbitron">0% RISK</span>
+                            </div>
+                            
+                            <!-- URL Security Score -->
+                            <div id="phish-security-score" style="margin:15px 0;">
+                                <div class="strength-bar" style="margin:10px 0;">
+                                    <div id="phish-score-fill" class="strength-fill" style="width:0; background:var(--warning)"></div>
+                                </div>
+                                <div id="phish-domain-details" style="margin-top:15px; font-size:14px;"></div>
+                            </div>
+                            
+                            <div id="phish-reasons" style="margin-top:10px"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tools Tab (User) -->
+            <div id="tab-tools" class="tab-content hidden">
+                <div class="tool-grid">
+                    <div class="glass-card">
+                        <h3 class="orbitron"><i class="fas fa-key" style="color:var(--primary); margin-right:10px"></i>PASS-ANALYZER</h3>
+                        <div class="input-group" style="margin-top:20px">
+                            <div class="input-wrapper">
+                                <i class="fas fa-vault"></i>
+                                <input id="user-password-check-input" type="text" placeholder="Enter password to test...">
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:10px">
+                            <button id="user-analyze-btn" class="btn-primary">RUN HEURISTICS</button>
+                            <button id="user-gen-pass-btn" class="btn-outline"><i class="fas fa-dice"></i> GENERATE</button>
+                        </div>
+                        <div id="user-password-result" class="result-box hidden">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:10px">
+                                <span id="user-pass-label" class="orbitron" style="color:var(--danger)">WEAK</span>
+                                <span id="user-pass-score" class="orbitron">0/5</span>
+                            </div>
+                            <div class="strength-bar">
+                                <div id="user-pass-fill" class="strength-fill" style="width:0; background:var(--danger)"></div>
+                            </div>
+                            <div id="user-pass-time-to-crack" style="margin:15px 0; padding:10px; background:rgba(255,255,255,0.05); border-radius:5px;"></div>
+                            <div id="user-pass-checks" class="check-grid"></div>
+                        </div>
+                    </div>
+                    <div class="glass-card">
+                        <h3 class="orbitron"><i class="fas fa-fish" style="color:var(--primary); margin-right:10px"></i>PHISHING SCANNER</h3>
+                        <div class="input-group" style="margin-top:20px">
+                            <div class="input-wrapper">
+                                <i class="fas fa-link"></i>
+                                <input id="user-phish-url-input" type="text" placeholder="Enter URL to scan...">
+                            </div>
+                        </div>
+                        <button id="user-scan-btn" class="btn-primary">SCAN URL</button>
+                        <div id="user-phish-result" class="result-box hidden">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:10px">
+                                <span id="user-phish-status" class="orbitron" style="color:var(--success)">LIKELY SAFE</span>
+                                <span id="user-phish-score" class="orbitron">0% RISK</span>
+                            </div>
+                            
+                            <!-- URL Security Score -->
+                            <div id="user-phish-security-score" style="margin:15px 0;">
+                                <div class="strength-bar" style="margin:10px 0;">
+                                    <div id="user-phish-score-fill" class="strength-fill" style="width:0; background:var(--warning)"></div>
+                                </div>
+                                <div id="user-phish-domain-details" style="margin-top:15px; font-size:14px;"></div>
+                            </div>
+                            
+                            <div id="user-phish-reasons" style="margin-top:10px"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Tab (Admin) -->
+            <div id="tab-users" class="tab-content hidden">
+                <div class="glass-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
+                        <h3 class="orbitron"><i class="fas fa-users" style="color:var(--primary); margin-right:10px"></i>USER MANAGEMENT</h3>
+                        <button id="add-user-btn" class="btn-primary btn-small"><i class="fas fa-plus"></i> Add User</button>
+                    </div>
+                    <div class="table-container">
+                        <table id="users-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phishing Reports Tab (Admin) -->
+            <div id="tab-phishing-reports" class="tab-content hidden">
+                <div class="glass-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center">
+                        <h3 class="orbitron"><i class="fas fa-flag" style="color:var(--primary); margin-right:10px"></i>PHISHING REPORTS</h3>
+                        <button id="clear-phishing-btn" class="btn-outline btn-small"><i class="fas fa-trash"></i> CLEAR ALL</button>
+                    </div>
+                    <div class="table-container" style="margin-top:20px">
+                        <table id="phishing-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Timestamp</th>
+                                    <th>URL</th>
+                                    <th>Status</th>
+                                    <th>Score</th>
+                                    <th>Reasons</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Password Stats Tab (Admin) -->
+            <div id="tab-password-stats" class="tab-content hidden">
+                <div class="glass-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center">
+                        <h3 class="orbitron"><i class="fas fa-chart-bar" style="color:var(--primary); margin-right:10px"></i>PASSWORD STRENGTH HISTORY</h3>
+                        <button id="clear-password-stats-btn" class="btn-outline btn-small"><i class="fas fa-trash"></i> CLEAR ALL</button>
+                    </div>
+                    <div class="table-container" style="margin-top:20px">
+                        <table id="password-stats-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Timestamp</th>
+                                    <th>Score</th>
+                                    <th>Label</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Logs Tab (Admin) -->
+            <div id="tab-activity-logs" class="tab-content hidden">
+                <div class="glass-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center">
+                        <h3 class="orbitron"><i class="fas fa-history" style="color:var(--primary); margin-right:10px"></i>ACTIVITY LOGS</h3>
+                        <button id="clear-logs-btn" class="btn-outline btn-small"><i class="fas fa-trash"></i> CLEAR ALL</button>
+                    </div>
+                    <div class="table-container" style="margin-top:20px">
+                        <table id="logs-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Timestamp</th>
+                                    <th>Action</th>
+                                    <th>User</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab (Admin) -->
+            <div id="tab-settings" class="tab-content hidden">
+                <div class="glass-card">
+                    <h3 class="orbitron"><i class="fas fa-cog" style="color:var(--primary); margin-right:10px"></i>SYSTEM SETTINGS</h3>
+                    <div class="input-group" style="margin-top:20px">
+                        <label>System Status</label>
+                        <div class="input-wrapper">
+                            <select id="system-status-select">
+                                <option value="OPTIMAL">OPTIMAL</option>
+                                <option value="WARNING">WARNING</option>
+                                <option value="CRITICAL">CRITICAL</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:10px; margin-top:15px">
+                        <button id="save-settings-btn" class="btn-primary">SAVE SETTINGS</button>
+                        <button id="reset-all-stats-btn" class="btn-outline">RESET ALL STATS</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Tab (User) -->
+            <div id="tab-history" class="tab-content hidden">
+                <div class="glass-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center">
+                        <h3 class="orbitron"><i class="fas fa-history" style="color:var(--primary); margin-right:10px"></i>SCAN HISTORY</h3>
+                        <button id="clear-history-btn" class="btn-outline btn-small"><i class="fas fa-trash"></i> CLEAR ALL</button>
+                    </div>
+                    <div class="table-container" style="margin-top:20px">
+                        <table id="history-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Timestamp</th>
+                                    <th>Type</th>
+                                    <th>Result</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-profile" class="tab-content hidden">
+                <div class="glass-card">
+                    <h3 class="orbitron"><i class="fas fa-user-circle" style="color:var(--primary); margin-right:10px"></i>EDIT PROFILE</h3>
+                    
+                    <div style="display:flex; flex-direction:column; align-items:center; margin:30px 0">
+                        <img id="profile-pic" src="" alt="Profile Picture" style="width:150px; height:150px; border-radius:50%; object-fit:cover; border:3px solid var(--primary); margin-bottom:15px; background:#111827">
+                        <label for="profile-pic-input" class="btn-outline btn-small" style="cursor:pointer; width:auto">
+                            <i class="fas fa-camera"></i> Change Picture
+                        </label>
+                        <input type="file" id="profile-pic-input" accept="image/*" style="display:none">
+                    </div>
+                    
+                    <form id="profile-form">
+                        <div class="input-group">
+                            <label>Name</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-user"></i>
+                                <input id="profile-name-input" type="text" placeholder="Enter name" required>
+                            </div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Email</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-envelope"></i>
+                                <input id="profile-email-input" type="email" placeholder="Enter email" required>
+                            </div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>New Password (leave blank to keep current)</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-lock"></i>
+                                <input id="profile-password-input" type="password" placeholder="Enter new password">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Chat Tab (Admin & User) -->
+            <div id="tab-chat" class="tab-content">
+                <div class="glass-card" style="max-width: 1000px; margin: 0 auto;">
+                    <div style="display:flex; height: 600px;">
+                        <!-- Conversations List (Admin Only) -->
+                        <div id="conversations-list" class="glass-card" style="width: 300px; border-right: 1px solid var(--border-color); padding:20px; display:none; flex-direction:column; gap:10px;">
+                            <h3 class="orbitron" style="margin-bottom:10px;"><i class="fas fa-comments"></i> Conversations</h3>
+                            <div id="conversations-container" style="overflow-y:auto; flex:1;"></div>
+                        </div>
+                        
+                        <!-- Chat Messages -->
+                        <div style="flex:1; display:flex; flex-direction:column;">
+                            <div id="chat-header" class="orbitron" style="padding:20px; border-bottom:1px solid var(--border-color); font-size:18px;">
+                                <i class="fas fa-shield-alt"></i> Chat with Admin
+                            </div>
+                            
+                            <div id="messages-container" style="flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:10px;">
+                            </div>
+                            
+                            <div style="padding:20px; border-top:1px solid var(--border-color);">
+                                <div style="display:flex; gap:10px;">
+                                    <input id="chat-input" type="text" placeholder="Type your message..." style="flex:1;">
+                                    <button id="send-btn" class="btn-primary"><i class="fas fa-paper-plane"></i> Send</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- User Modal -->
+    <div id="user-modal" class="modal-overlay hidden">
+        <div class="modal glass-card neon-border">
+            <h3 id="modal-title" class="orbitron" style="margin-bottom:20px">ADD USER</h3>
+            <form id="user-form">
+                <input type="hidden" id="edit-user-id">
+                <div class="input-group">
+                    <label>Name</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-user"></i>
+                        <input id="user-name-input" type="text" placeholder="Enter name" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Email</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-envelope"></i>
+                        <input id="user-email-input" type="email" placeholder="Enter email" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input id="user-password-input" type="password" placeholder="Enter password">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Role</label>
+                    <div class="input-wrapper">
+                        <select id="user-role-input" required>
+                            <option value="User">User</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:flex; gap:10px">
+                    <button type="submit" class="btn-primary">SAVE</button>
+                    <button type="button" id="cancel-modal-btn" class="btn-outline">CANCEL</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let currentUser = null;
+        let currentChatUserId = null;
+        let ADMIN_ID = 1; // ID of admin user in offline mode
+        let ADMIN_NAME = 'Admin';
+
+        // ==================================================
+        // MATRIX BACKGROUND
+        // ==================================================
+        function startMatrix() {
+            const canvas = document.getElementById('bg-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+            
+            const chars = "01010101ABCDEF";
+            const fontSize = 14;
+            let columns = canvas.width / fontSize;
+            let drops = Array(Math.floor(columns)).fill(1);
+            
+            function draw() {
+                ctx.fillStyle = "rgba(5,8,17,0.1)";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = "#00d4ff";
+                ctx.font = fontSize + "px Orbitron";
+                for (let i=0; i<drops.length; i++) {
+                    const text = chars[Math.floor(Math.random() * chars.length)];
+                    ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+                    if (drops[i]*fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                    drops[i]++;
+                }
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // ==================================================
+        // LOCAL STORAGE HELPERS
+        // ==================================================
+        function getLocalData(key, defaultValue) {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : defaultValue;
+        }
+
+        function setLocalData(key, value) {
+            localStorage.setItem(key, JSON.stringify(value));
+        }
+
+        // Initialize default data
+        function initDefaultData() {
+            if (!getLocalData('sg_users', null)) {
+                setLocalData('sg_users', [
+                    { id: 1, email: 'abdullahiabubakaryusuf170@gmail.com', password: '@habu1234', role: 'Admin', name: 'Admin', profilePic: '' }
+                ]);
+            } else {
+                // Update existing users to have profilePic field
+                const users = getLocalData('sg_users');
+                let needsUpdate = false;
+                users.forEach(u => {
+                    if (!u.hasOwnProperty('profilePic')) {
+                        u.profilePic = '';
+                        needsUpdate = true;
+                    }
+                });
+                if (needsUpdate) {
+                    setLocalData('sg_users', users);
+                }
+            }
+            if (!getLocalData('sg_stats', null)) {
+                setLocalData('sg_stats', {
+                    totalUsers: 1,
+                    loginAttempts: 0,
+                    successfulLogins: 0,
+                    failedLogins: 0,
+                    urlsScanned: 0,
+                    dangerousUrls: 0,
+                    passwordsAnalyzed: 0,
+                    strongPasswords: 0,
+                    weakPasswords: 0,
+                    systemStatus: 'OPTIMAL'
+                });
+            }
+            if (!getLocalData('sg_activity_logs', null)) {
+                setLocalData('sg_activity_logs', [
+                    { id: 1, timestamp: new Date().toISOString(), action: 'System initialized', user: 'System' }
+                ]);
+            }
+            if (!getLocalData('sg_phishing_reports', null)) {
+                setLocalData('sg_phishing_reports', []);
+            }
+            if (!getLocalData('sg_password_stats', null)) {
+                setLocalData('sg_password_stats', []);
+            }
+            if (!getLocalData('sg_scan_history', null)) {
+                setLocalData('sg_scan_history', []);
+            }
+        }
+
+        // Add activity log
+        function addActivityLog(action, user) {
+            const logs = getLocalData('sg_activity_logs', []);
+            logs.unshift({
+                id: logs.length + 1,
+                timestamp: new Date().toISOString(),
+                action,
+                user
+            });
+            setLocalData('sg_activity_logs', logs);
+        }
+
+        // ==================================================
+        // Phishing Detection Functions
+        // ==================================================
+        function checkUrl(url) { 
+            const trustedDomains = [ 
+                "google.com", 
+                "www.google.com", 
+                "openai.com", 
+                "www.openai.com", 
+                "abu.edu.ng", 
+                "www.abu.edu.ng", 
+                "microsoft.com", 
+                "github.com", 
+                "facebook.com", 
+                "linkedin.com", 
+                "youtube.com" 
+            ]; 
+        
+            try { 
+                let hostname = new URL( 
+                    url.startsWith("http") ? url : `https://${url}` 
+                ).hostname.toLowerCase(); 
+            
+                // Remove www 
+                hostname = hostname.replace(/^www\./, ""); 
+            
+                const isTrusted = trustedDomains.some(domain => 
+                    hostname === domain.replace(/^www\./, "") 
+                ); 
+            
+                if (isTrusted) { 
+                    return { 
+                        status: "LIKELY SAFE", 
+                        score: 0, 
+                        reasons: ["Trusted domain detected."] 
+                    }; 
+                } 
+                return null; 
+            } catch { 
+                return { 
+                    status: "INVALID URL", 
+                    score: 100, 
+                    reasons: ["Invalid URL format."] 
+                }; 
+            } 
+        }
+        
+        function detectPhishing(url) { 
+            const suspiciousTlds = [ 
+                '.xyz', '.top', '.click', '.cam', '.bid', 
+                '.gq', '.cf', '.ga', '.ml', '.tk', 
+                '.review', '.download', '.stream', 
+                '.loan', '.party', '.date', 
+                '.biz', '.info', '.work', '.win', '.club',
+                '.online', '.tech', '.site', '.store', '.space'
+            ]; 
+            
+            const suspiciousKeywords = [ 
+                'login', 'log-in', 'log in',
+                'verify', 'verification',
+                'secure', 'security',
+                'account', 'accounts',
+                'update', 'updates',
+                'banking', 'bank',
+                'password', 'pass',
+                'signin', 'sign-in', 'sign in',
+                'wallet', 'wallets',
+                'payment', 'payments',
+                'apple', 'google', 'paypal', 'microsoft', 'amazon',
+                'facebook', 'instagram', 'twitter', 'linkedin',
+                'auth', 'authenticate', 'authentication',
+                'confirm', 'confirmation',
+                'reset', 'recovery',
+                'free', 'bonus', 'claim', 'win', 'prize'
+            ]; 
+            
+            let score = 0; 
+            const reasons = []; 
+            
+            const lowerUrl = url.toLowerCase(); 
+            
+            // Check TLD 
+            if (suspiciousTlds.some(tld => lowerUrl.endsWith(tld) || lowerUrl.includes(tld + '/'))) { 
+                score += 25; 
+                reasons.push('Suspicious domain extension'); 
+            } 
+            
+            // Check URL length 
+            if (url.length > 50) { 
+                score += 10; 
+                reasons.push('Very long URL'); 
+            } 
+            
+            // Check IP address instead of domain 
+            const ipRegex = /https?:\/\/(\d{1,3}\.){3}\d{1,3}/; 
+            if (ipRegex.test(url)) { 
+                score += 35; 
+                reasons.push('Uses IP address instead of domain'); 
+            } 
+            
+            // Check suspicious keywords 
+            suspiciousKeywords.forEach(keyword => { 
+                if (lowerUrl.includes(keyword)) { 
+                    score += 8; 
+                    reasons.push(`Contains keyword: ${keyword}`); 
+                } 
+            }); 
+            
+            // Check excessive subdomains 
+            try { 
+                const hostname = new URL(url.startsWith('http') ? url : 'https://' + url).hostname; 
+                const subdomainCount = hostname.split('.').length - 2; 
+            
+                if (subdomainCount > 1) { 
+                    score += 15; 
+                    reasons.push('Too many subdomains'); 
+                } 
+            } catch { 
+                score += 40; 
+                reasons.push('Invalid URL format'); 
+            } 
+            
+            // Check for @ symbol 
+            if (url.includes('@')) { 
+                score += 30; 
+                reasons.push('Contains @ symbol'); 
+            } 
+            
+            // Check for multiple hyphens 
+            if ((url.match(/-/g) || []).length >= 2) { 
+                score += 10; 
+                reasons.push('Excessive hyphens'); 
+            } 
+            
+            // Check for numbers in domain 
+            try { 
+                const hostname = new URL(url.startsWith('http') ? url : 'https://' + url).hostname; 
+                const numberRegex = /\d/; 
+                if (numberRegex.test(hostname)) { 
+                    score += 10; 
+                    reasons.push('Domain contains numbers'); 
+                } 
+            } catch {
+                // Ignore
+            }
+            
+            let status; 
+            
+            if (score >= 30) { 
+                status = 'HIGH RISK PHISHING'; 
+            } else if (score >= 15) { 
+                status = 'SUSPICIOUS'; 
+            } else { 
+                status = 'LIKELY SAFE'; 
+            } 
+            
+            return { 
+                score, 
+                status, 
+                reasons 
+            }; 
+        }
+
+        // ==================================================
+        // Calculate time to crack password
+        // ==================================================
+        function calculateTimeToCrack(password) {
+            // Calculate possible characters in the password
+            let possibleChars = 0;
+            
+            if (/[a-z]/.test(password)) possibleChars += 26; // lowercase
+            if (/[A-Z]/.test(password)) possibleChars += 26; // uppercase
+            if (/[0-9]/.test(password)) possibleChars += 10; // numbers
+            if (/[^a-zA-Z0-9]/.test(password)) possibleChars += 32; // symbols (common ones)
+            
+            if (possibleChars === 0) possibleChars = 1;
+            
+            // Total combinations
+            const totalCombinations = Math.pow(possibleChars, password.length);
+            
+            // Assume 10 billion guesses per second (fast computer)
+            const guessesPerSecond = 10_000_000_000;
+            const secondsToCrack = totalCombinations / guessesPerSecond;
+            
+            // Convert to human-readable format
+            const secondsInMinute = 60;
+            const secondsInHour = 60 * 60;
+            const secondsInDay = 24 * 60 * 60;
+            const secondsInYear = 365 * 24 * 60 * 60;
+            
+            if (secondsToCrack < 1) {
+                return "Instantly cracked!";
+            } else if (secondsToCrack < secondsInMinute) {
+                const seconds = Math.round(secondsToCrack);
+                return `${seconds} second${seconds !== 1 ? 's' : ''} to crack`;
+            } else if (secondsToCrack < secondsInHour) {
+                const minutes = Math.round(secondsToCrack / secondsInMinute);
+                return `${minutes} minute${minutes !== 1 ? 's' : ''} to crack`;
+            } else if (secondsToCrack < secondsInDay) {
+                const hours = Math.round(secondsToCrack / secondsInHour);
+                return `${hours} hour${hours !== 1 ? 's' : ''} to crack`;
+            } else if (secondsToCrack < secondsInYear) {
+                const days = Math.round(secondsToCrack / secondsInDay);
+                return `${days} day${days !== 1 ? 's' : ''} to crack`;
+            } else {
+                const years = secondsToCrack / secondsInYear;
+                if (years < 1_000) {
+                    return `${Math.round(years)} year${Math.round(years) !== 1 ? 's' : ''} to crack`;
+                } else if (years < 1_000_000) {
+                    return `${(years / 1000).toFixed(1)} thousand years to crack`;
+                } else if (years < 1_000_000_000) {
+                    return `${(years / 1_000_000).toFixed(1)} million years to crack`;
+                } else {
+                    return `${(years / 1_000_000_000).toFixed(1)} billion years to crack`;
+                }
+            }
+        }
+
+        // ==================================================
+        // Get realistic domain age (estimates for well-known domains)
+        // ==================================================
+        function getDomainAge(domain) {
+            // Realistic domain ages for common sites
+            const domainAges = {
+                'google.com': 26, // Google registered 1997
+                'www.google.com': 26,
+                'microsoft.com': 30, // Microsoft registered 1994
+                'www.microsoft.com': 30,
+                'github.com': 16, // GitHub registered 2008
+                'www.github.com': 16,
+                'facebook.com': 20, // Facebook registered 2004
+                'www.facebook.com': 20,
+                'instagram.com': 14, // Instagram registered 2010
+                'www.instagram.com': 14,
+                'twitter.com': 18, // Twitter registered 2006
+                'www.twitter.com': 18,
+                'linkedin.com': 21, // LinkedIn registered 2003
+                'www.linkedin.com': 21,
+                'youtube.com': 19, // YouTube registered 2005
+                'www.youtube.com': 19,
+                'openai.com': 9, // OpenAI registered 2015
+                'www.openai.com': 9,
+                'abu.edu.ng': 45, // Estimate for ABU
+                'www.abu.edu.ng': 45
+            };
+            
+            if (domainAges[domain]) {
+                return domainAges[domain];
+            }
+            
+            // For unknown domains, estimate based on risk score
+            // Newer domains are more risky
+            if (domain.includes('-') || domain.endsWith('.xyz') || domain.endsWith('.top')) {
+                return Math.floor(Math.random() * 2) + 1; // 1-2 years old (suspicious)
+            } else {
+                return Math.floor(Math.random() * 15) + 5; // 5-20 years old
+            }
+        }
+
+        // ==================================================
+        // Check if domain is in blacklist (based on phishing score)
+        // ==================================================
+        function getBlacklistStatus(domain, phishingScore) {
+            // Known bad domains
+            const blacklistedDomains = [
+                'paypal-secure-login.xyz',
+                'bankofamerica-verify.com',
+                'facebook-login-secure.top'
+            ];
+            
+            if (blacklistedDomains.includes(domain)) {
+                return { status: 'Blacklisted', color: 'var(--danger)', icon: '⚠️' };
+            }
+            
+            if (phishingScore >= 70) {
+                return { status: 'Likely Blacklisted', color: 'var(--danger)', icon: '⚠️' };
+            } else if (phishingScore >= 40) {
+                return { status: 'Under Review', color: 'var(--warning)', icon: '⏳' };
+            } else {
+                return { status: 'Clean', color: 'var(--success)', icon: '✅' };
+            }
+        }
+
+        // ==================================================
+        // API HELPERS (Offline Version)
+        // ==================================================
+        async function apiRequest(endpoint, options = {}) {
+            initDefaultData();
+            
+            const method = (options.method || 'GET').toUpperCase();
+            let body = options.body ? JSON.parse(options.body) : {};
+            
+            // Handle different endpoints
+            if (endpoint === '/auth/login' && method === 'POST') {
+                const stats = getLocalData('sg_stats');
+                stats.loginAttempts++;
+                
+                const users = getLocalData('sg_users');
+                const user = users.find(u => 
+                    u.email.toLowerCase() === body.email.toLowerCase() && 
+                    u.password === body.password
+                );
+                
+                if (user) {
+                    stats.successfulLogins++;
+                    addActivityLog('User logged in', user.name);
+                    setLocalData('sg_stats', stats);
+                    return { success: true, user };
+                } else {
+                    stats.failedLogins++;
+                    addActivityLog('Failed login attempt', body.email);
+                    setLocalData('sg_stats', stats);
+                    return { success: false, message: 'Invalid credentials!' };
+                }
+            }
+            
+            if (endpoint === '/auth/register' && method === 'POST') {
+                const users = getLocalData('sg_users');
+                if (users.some(u => u.email.toLowerCase() === body.email.toLowerCase())) {
+                    return { success: false, message: 'Email already registered!' };
+                }
+                
+                const newUser = {
+                    id: users.length + 1,
+                    email: body.email,
+                    password: body.password,
+                    role: 'User',
+                    name: body.name || body.email.split('@')[0].toUpperCase(),
+                    profilePic: ''
+                };
+                users.push(newUser);
+                
+                const stats = getLocalData('sg_stats');
+                stats.totalUsers = users.length;
+                stats.successfulLogins++;
+                
+                addActivityLog('New user registered', newUser.name);
+                setLocalData('sg_users', users);
+                setLocalData('sg_stats', stats);
+                
+                return { success: true, user: newUser };
+            }
+            
+            if (endpoint === '/auth/recover' && method === 'POST') {
+                const users = getLocalData('sg_users');
+                const user = users.find(u => u.email.toLowerCase() === body.email.toLowerCase());
+                if (user) {
+                    addActivityLog('Password recovery requested', user.name);
+                    return { success: true, name: user.name, password: user.password };
+                } else {
+                    return { success: false, message: 'User not found!' };
+                }
+            }
+            
+            if (endpoint === '/tools/password-analyze' && method === 'POST') {
+                const stats = getLocalData('sg_stats');
+                stats.passwordsAnalyzed++;
+                
+                const checks = {
+                    length: body.password.length >= 8,
+                    upper: /[A-Z]/.test(body.password),
+                    lower: /[a-z]/.test(body.password),
+                    number: /[0-9]/.test(body.password),
+                    symbol: /[^A-Za-z0-9]/.test(body.password)
+                };
+                
+                const score = Object.values(checks).filter(Boolean).length;
+                let label = 'WEAK';
+                if (score === 5) {
+                    label = 'STRONG';
+                    stats.strongPasswords++;
+                } else if (score >= 3) {
+                    label = 'MEDIUM';
+                } else {
+                    stats.weakPasswords++;
+                }
+                
+                // Save password stats
+                const passwordStats = getLocalData('sg_password_stats', []);
+                passwordStats.unshift({
+                    id: passwordStats.length + 1,
+                    timestamp: new Date().toISOString(),
+                    userId: body.userId,
+                    score,
+                    label
+                });
+                setLocalData('sg_password_stats', passwordStats);
+                
+                // Save scan history
+                if (body.userId) {
+                    const history = getLocalData('sg_scan_history', []);
+                    history.unshift({
+                        id: history.length + 1,
+                        timestamp: new Date().toISOString(),
+                        userId: body.userId,
+                        type: 'password',
+                        result: { score, label }
+                    });
+                    setLocalData('sg_scan_history', history);
+                }
+                
+                addActivityLog('Password analyzed', body.userId ? 'User' : 'Anonymous');
+                setLocalData('sg_stats', stats);
+                
+                return { score, label, checks };
+            }
+            
+            if (endpoint === '/tools/phishing-scan' && method === 'POST') {
+                const stats = getLocalData('sg_stats');
+                stats.urlsScanned++;
+                
+                // Check trusted domains first
+                let detectionResult = checkUrl(body.url);
+                if (!detectionResult) {
+                    detectionResult = detectPhishing(body.url);
+                }
+                
+                if (detectionResult.score >= 30) {
+                    stats.dangerousUrls++;
+                }
+                
+                // Save phishing report
+                const reports = getLocalData('sg_phishing_reports', []);
+                const report = {
+                    id: reports.length + 1,
+                    timestamp: new Date().toISOString(),
+                    url: body.url,
+                    status: detectionResult.status,
+                    score: detectionResult.score,
+                    reasons: detectionResult.reasons,
+                    userId: body.userId
+                };
+                reports.unshift(report);
+                setLocalData('sg_phishing_reports', reports);
+                
+                // Save scan history
+                if (body.userId) {
+                    const history = getLocalData('sg_scan_history', []);
+                    history.unshift({
+                        id: history.length + 1,
+                        timestamp: new Date().toISOString(),
+                        userId: body.userId,
+                        type: 'phishing',
+                        result: { url: body.url, status: detectionResult.status, score: detectionResult.score }
+                    });
+                    setLocalData('sg_scan_history', history);
+                }
+                
+                addActivityLog('URL scanned for phishing', body.userId ? 'User' : 'Anonymous');
+                setLocalData('sg_stats', stats);
+                
+                return report;
+            }
+            
+            if (endpoint === '/stats') {
+                return getLocalData('sg_stats');
+            }
+            
+            if (endpoint === '/admin/users') {
+                return getLocalData('sg_users').map(u => ({ ...u, password: undefined }));
+            }
+            
+            if (endpoint === '/admin/users' && method === 'POST') {
+                const users = getLocalData('sg_users');
+                if (users.some(u => u.email.toLowerCase() === body.email.toLowerCase())) {
+                    return { success: false, message: 'Email already exists!' };
+                }
+                
+                const newUser = {
+                    id: users.length + 1,
+                    email: body.email,
+                    password: body.password,
+                    role: body.role || 'User',
+                    name: body.name || body.email.split('@')[0].toUpperCase(),
+                    profilePic: ''
+                };
+                users.push(newUser);
+                
+                const stats = getLocalData('sg_stats');
+                stats.totalUsers = users.length;
+                
+                addActivityLog('User created by admin', newUser.name);
+                setLocalData('sg_users', users);
+                setLocalData('sg_stats', stats);
+                
+                return { success: true, user: { ...newUser, password: undefined } };
+            }
+            
+            if (endpoint.startsWith('/admin/users/') && method === 'PUT') {
+                const userId = parseInt(endpoint.split('/').pop());
+                const users = getLocalData('sg_users');
+                const index = users.findIndex(u => u.id === userId);
+                
+                if (index === -1) {
+                    return { success: false, message: 'User not found!' };
+                }
+                
+                users[index] = {
+                    ...users[index],
+                    email: body.email || users[index].email,
+                    password: body.password || users[index].password,
+                    name: body.name || users[index].name,
+                    role: body.role || users[index].role,
+                    profilePic: body.profilePic || users[index].profilePic
+                };
+                
+                addActivityLog('User updated by admin', users[index].name);
+                setLocalData('sg_users', users);
+                
+                return { success: true, user: { ...users[index], password: undefined } };
+            }
+            
+            if (endpoint.startsWith('/admin/users/') && method === 'DELETE') {
+                const userId = parseInt(endpoint.split('/').pop());
+                if (userId === 1) {
+                    return { success: false, message: 'Cannot delete main admin!' };
+                }
+                
+                const users = getLocalData('sg_users');
+                const index = users.findIndex(u => u.id === userId);
+                if (index === -1) {
+                    return { success: false, message: 'User not found!' };
+                }
+                
+                const deletedUser = users.splice(index, 1)[0];
+                const stats = getLocalData('sg_stats');
+                stats.totalUsers = users.length;
+                
+                addActivityLog('User deleted by admin', deletedUser.name);
+                setLocalData('sg_users', users);
+                setLocalData('sg_stats', stats);
+                
+                return { success: true };
+            }
+            
+            // Phishing Reports: Clear All (comes first)
+            if (endpoint === '/admin/phishing-reports/clear' && method === 'DELETE') {
+                setLocalData('sg_phishing_reports', []);
+                addActivityLog('All phishing reports cleared', 'Admin');
+                return { success: true };
+            }
+            
+            // Phishing Reports: Delete Single (comes before /admin/phishing-reports)
+            if (endpoint.startsWith('/admin/phishing-reports/') && method === 'DELETE') {
+                const id = parseInt(endpoint.split('/').pop());
+                let reports = getLocalData('sg_phishing_reports', []);
+                const index = reports.findIndex(r => r.id === id);
+                
+                if (index === -1) {
+                    return { success: false, message: 'Report not found!' };
+                }
+                
+                reports.splice(index, 1);
+                setLocalData('sg_phishing_reports', reports);
+                addActivityLog('Phishing report deleted', 'Admin');
+                return { success: true };
+            }
+            
+            if (endpoint === '/admin/phishing-reports') {
+                return getLocalData('sg_phishing_reports');
+            }
+            
+            // Password Stats: Clear All
+            if (endpoint === '/admin/password-stats/clear' && method === 'DELETE') {
+                setLocalData('sg_password_stats', []);
+                addActivityLog('All password stats cleared', 'Admin');
+                return { success: true };
+            }
+            
+            // Password Stats: Delete Single
+            if (endpoint.startsWith('/admin/password-stats/') && method === 'DELETE') {
+                const id = parseInt(endpoint.split('/').pop());
+                let stats = getLocalData('sg_password_stats', []);
+                const index = stats.findIndex(s => s.id === id);
+                
+                if (index === -1) {
+                    return { success: false, message: 'Password stat not found!' };
+                }
+                
+                stats.splice(index, 1);
+                setLocalData('sg_password_stats', stats);
+                addActivityLog('Password stat deleted', 'Admin');
+                return { success: true };
+            }
+            
+            if (endpoint === '/admin/password-stats') {
+                return getLocalData('sg_password_stats');
+            }
+            
+            // Activity Logs: Clear All
+            if (endpoint === '/admin/logs/clear' && method === 'DELETE') {
+                setLocalData('sg_activity_logs', []);
+                addActivityLog('All activity logs cleared', 'Admin');
+                return { success: true };
+            }
+            
+            // Activity Logs: Delete Single
+            if (endpoint.startsWith('/admin/logs/') && method === 'DELETE') {
+                const id = parseInt(endpoint.split('/').pop());
+                let logs = getLocalData('sg_activity_logs', []);
+                const index = logs.findIndex(l => l.id === id);
+                
+                if (index === -1) {
+                    return { success: false, message: 'Log not found!' };
+                }
+                
+                logs.splice(index, 1);
+                setLocalData('sg_activity_logs', logs);
+                return { success: true };
+            }
+            
+            if (endpoint === '/admin/logs') {
+                return getLocalData('sg_activity_logs');
+            }
+            
+            if (endpoint === '/admin/settings' && method === 'PUT') {
+                const stats = getLocalData('sg_stats');
+                if (body.systemStatus) {
+                    stats.systemStatus = body.systemStatus;
+                    addActivityLog('System settings updated', 'Admin');
+                }
+                setLocalData('sg_stats', stats);
+                return { success: true, stats };
+            }
+            
+            if (endpoint === '/admin/stats/reset' && method === 'POST') {
+                const stats = getLocalData('sg_stats');
+                stats.loginAttempts = 0;
+                stats.successfulLogins = 0;
+                stats.failedLogins = 0;
+                stats.urlsScanned = 0;
+                stats.dangerousUrls = 0;
+                stats.passwordsAnalyzed = 0;
+                stats.strongPasswords = 0;
+                stats.weakPasswords = 0;
+                stats.systemStatus = 'OPTIMAL';
+                setLocalData('sg_stats', stats);
+                addActivityLog('All system stats reset', 'Admin');
+                return { success: true };
+            }
+            
+            if (endpoint.startsWith('/user/history/') && method === 'DELETE') {
+                const pathParts = endpoint.split('/');
+                const userId = parseInt(pathParts[3]);
+                const historyId = parseInt(pathParts[4]);
+                
+                let history = getLocalData('sg_scan_history', []);
+                const index = history.findIndex(h => h.id === historyId && h.userId === userId);
+                
+                if (index === -1) {
+                    return { success: false, message: 'History not found!' };
+                }
+                
+                history.splice(index, 1);
+                setLocalData('sg_scan_history', history);
+                addActivityLog('History entry deleted', currentUser ? currentUser.name : 'User');
+                return { success: true };
+            }
+            
+            if (endpoint.startsWith('/user/history/clear/')) {
+                const userId = parseInt(endpoint.split('/').pop());
+                let history = getLocalData('sg_scan_history', []);
+                history = history.filter(h => h.userId !== userId);
+                setLocalData('sg_scan_history', history);
+                addActivityLog('All history cleared', currentUser ? currentUser.name : 'User');
+                return { success: true };
+            }
+            
+            if (endpoint.startsWith('/user/history/')) {
+                const userId = parseInt(endpoint.split('/').pop());
+                const history = getLocalData('sg_scan_history', []);
+                return history.filter(h => h.userId === userId);
+            }
+            
+            // Chat: Send Message
+            if (endpoint === '/chat/send' && method === 'POST') {
+                const messages = getLocalData('sg_chat_messages', []);
+                const newMessage = {
+                    id: messages.length + 1,
+                    ...body,
+                    timestamp: new Date().toISOString(),
+                    read: false
+                };
+                messages.push(newMessage);
+                setLocalData('sg_chat_messages', messages);
+                addActivityLog('Message sent', body.senderName);
+                return { success: true, message: newMessage };
+            }
+            
+            // Chat: Get Messages between two users
+            if (endpoint.startsWith('/chat/')) {
+                const pathParts = endpoint.split('/');
+                if (pathParts.length === 3) {
+                    const user1 = isNaN(pathParts[1]) ? pathParts[1] : parseInt(pathParts[1]);
+                    const user2 = isNaN(pathParts[2]) ? pathParts[2] : parseInt(pathParts[2]);
+                    const messages = getLocalData('sg_chat_messages', []);
+                    return messages.filter(m => 
+                        (m.senderId == user1 && m.receiverId == user2) ||
+                        (m.senderId == user2 && m.receiverId == user1)
+                    ).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+                }
+            }
+            
+            // Chat: Get Admin's conversations
+            if (endpoint.startsWith('/chat/admin/')) {
+                const adminId = parseInt(endpoint.split('/').pop());
+                const messages = getLocalData('sg_chat_messages', []);
+                const conversations = {};
+                messages.forEach(msg => {
+                    const otherUserId = msg.senderId === adminId ? msg.receiverId : msg.senderId;
+                    const otherUserName = msg.senderId === adminId ? msg.receiverName : msg.senderName;
+                    
+                    if (!conversations[otherUserId]) {
+                        conversations[otherUserId] = {
+                            userId: otherUserId,
+                            userName: otherUserName,
+                            lastMessage: msg.content,
+                            lastMessageTime: msg.timestamp,
+                            unread: msg.receiverId === adminId && !msg.read
+                        };
+                    }
+                });
+                return Object.values(conversations);
+            }
+            
+            // Chat: Mark messages as read
+            if (endpoint.startsWith('/chat/mark-read/')) {
+                const pathParts = endpoint.split('/');
+                const receiverId = parseInt(pathParts[3]);
+                const senderId = parseInt(pathParts[4]);
+                
+                let messages = getLocalData('sg_chat_messages', []);
+                messages = messages.map(msg => {
+                    if (msg.senderId === senderId && msg.receiverId === receiverId) {
+                        return { ...msg, read: true };
+                    }
+                    return msg;
+                });
+                setLocalData('sg_chat_messages', messages);
+                return { success: true };
+            }
+            
+            return { success: false, message: 'Unknown endpoint!' };
+        }
+
+        // ==================================================
+        // UI HELPERS
+        // ==================================================
+        function formatDate(isoString) {
+            return new Date(isoString).toLocaleString();
+        }
+
+        function getStatusClass(status) {
+            switch (status.toUpperCase()) {
+                case 'LIKELY SAFE': return 'status-safe';
+                case 'SAFE': return 'status-safe';
+                case 'SUSPICIOUS': return 'status-suspicious';
+                case 'HIGH RISK PHISHING': return 'status-danger';
+                case 'DANGEROUS': return 'status-danger';
+                case 'INVALID URL': return 'status-danger';
+                default: return '';
+            }
+        }
+
+        // ==================================================
+        // DASHBOARD FUNCTIONS
+        // ==================================================
+        async function updateDashboardStats() {
+            const stats = await apiRequest('/stats');
+            if (stats) {
+                document.getElementById('stat-status').textContent = stats.systemStatus;
+                document.getElementById('stat-users').textContent = stats.totalUsers;
+                document.getElementById('stat-attempts').textContent = stats.loginAttempts;
+                document.getElementById('stat-success').textContent = stats.successfulLogins;
+                document.getElementById('stat-failed').textContent = stats.failedLogins;
+                document.getElementById('stat-urls').textContent = stats.urlsScanned;
+                document.getElementById('stat-threats').textContent = stats.dangerousUrls;
+                document.getElementById('stat-passwords').textContent = stats.passwordsAnalyzed;
+                document.getElementById('status-badge').textContent = stats.systemStatus;
+            }
+        }
+
+        async function loadUsers() {
+            const users = await apiRequest('/admin/users');
+            if (users) {
+                const tbody = document.querySelector('#users-table tbody');
+                tbody.innerHTML = users.map(u => `
+                    <tr>
+                        <td>${u.id}</td>
+                        <td>${u.name}</td>
+                        <td>${u.email}</td>
+                        <td>${u.role}</td>
+                        <td class="action-buttons">
+                            <button class="btn-outline btn-small" onclick="editUser(${u.id})">Edit</button>
+                            ${u.id !== 1 ? `<button class="btn-primary btn-small" style="background:var(--danger)" onclick="deleteUser(${u.id})">Delete</button>` : ''}
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        async function loadPhishingReports() {
+            const reports = await apiRequest('/admin/phishing-reports');
+            if (reports) {
+                const tbody = document.querySelector('#phishing-table tbody');
+                tbody.innerHTML = reports.map(r => `
+                    <tr>
+                        <td>${r.id}</td>
+                        <td>${formatDate(r.timestamp)}</td>
+                        <td style="max-width:300px; overflow:hidden; text-overflow:ellipsis">${r.url}</td>
+                        <td><span class="status-badge ${getStatusClass(r.status)}">${r.status}</span></td>
+                        <td>${r.score}%</td>
+                        <td>
+                            ${(() => {
+                                if (r.reasons && r.reasons.length > 0) {
+                                    return `
+                                        <ul style="list-style:none; padding:0; margin:0; font-size:0.85rem;">
+                                            ${r.reasons.map(reason => `<li style="margin:3px 0;">• ${reason}</li>`).join('')}
+                                        </ul>
+                                    `;
+                                } else {
+                                    return 'None';
+                                }
+                            })()}
+                        </td>
+                        <td>
+                            <button class="btn-outline btn-small delete-phishing-btn" data-id="${r.id}">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+                
+                // Add delete button event listeners
+                document.querySelectorAll('.delete-phishing-btn').forEach(btn => {
+                    btn.addEventListener('click', async function() {
+                        if (confirm('Are you sure you want to delete this report?')) {
+                            const id = this.getAttribute('data-id');
+                            await apiRequest(`/admin/phishing-reports/${id}`, {
+                                method: 'DELETE'
+                            });
+                            loadPhishingReports();
+                        }
+                    });
+                });
+            }
+        }
+
+        async function loadPasswordStats() {
+            const stats = await apiRequest('/admin/password-stats');
+            if (stats) {
+                const tbody = document.querySelector('#password-stats-table tbody');
+                tbody.innerHTML = stats.map(s => `
+                    <tr>
+                        <td>${s.id}</td>
+                        <td>${formatDate(s.timestamp)}</td>
+                        <td>${s.score}/5</td>
+                        <td><span class="status-badge ${s.label === 'STRONG' ? 'status-safe' : s.label === 'MEDIUM' ? 'status-suspicious' : 'status-danger'}">${s.label}</span></td>
+                        <td>
+                            <button class="btn-outline btn-small delete-password-stat-btn" data-id="${s.id}">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+                
+                // Add delete button event listeners
+                document.querySelectorAll('.delete-password-stat-btn').forEach(btn => {
+                    btn.addEventListener('click', async function() {
+                        if (confirm('Are you sure you want to delete this password stat?')) {
+                            const id = this.getAttribute('data-id');
+                            await apiRequest(`/admin/password-stats/${id}`, {
+                                method: 'DELETE'
+                            });
+                            loadPasswordStats();
+                        }
+                    });
+                });
+            }
+        }
+
+        async function loadActivityLogs() {
+            const logs = await apiRequest('/admin/logs');
+            if (logs) {
+                const tbody = document.querySelector('#logs-table tbody');
+                tbody.innerHTML = logs.map(l => `
+                    <tr>
+                        <td>${l.id}</td>
+                        <td>${formatDate(l.timestamp)}</td>
+                        <td>${l.action}</td>
+                        <td>${l.user}</td>
+                        <td>
+                            <button class="btn-outline btn-small delete-log-btn" data-id="${l.id}">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+                
+                // Add delete button event listeners
+                document.querySelectorAll('.delete-log-btn').forEach(btn => {
+                    btn.addEventListener('click', async function() {
+                        if (confirm('Are you sure you want to delete this log?')) {
+                            const id = this.getAttribute('data-id');
+                            await apiRequest(`/admin/logs/${id}`, {
+                                method: 'DELETE'
+                            });
+                            loadActivityLogs();
+                        }
+                    });
+                });
+            }
+        }
+
+        async function loadUserHistory() {
+            if (!currentUser) return;
+            const history = await apiRequest(`/user/history/${currentUser.id}`);
+            if (history) {
+                const tbody = document.querySelector('#history-table tbody');
+                tbody.innerHTML = history.map(h => `
+                    <tr data-history-id="${h.id}">
+                        <td>${h.id}</td>
+                        <td>${formatDate(h.timestamp)}</td>
+                        <td>${h.type}</td>
+                        <td>${JSON.stringify(h.result)}</td>
+                        <td>
+                            <button class="btn-outline btn-small delete-history-btn" data-id="${h.id}">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+                
+                // Add event listeners to delete buttons
+                document.querySelectorAll('.delete-history-btn').forEach(btn => {
+                    btn.addEventListener('click', async function() {
+                        if (confirm('Are you sure you want to delete this history entry?')) {
+                            const historyId = this.getAttribute('data-id');
+                            await apiRequest(`/user/history/${currentUser.id}/${historyId}`, {
+                                method: 'DELETE'
+                            });
+                            loadUserHistory();
+                        }
+                    });
+                });
+            }
+        }
+
+        function generateStrongPassword() {
+            const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const lowercase = 'abcdefghijklmnopqrstuvwxyz';
+            const numbers = '0123456789';
+            const symbols = '!@#$%^&*()_+[]{}|;:,.<>?';
+            
+            let password = '';
+            // Ensure at least one of each character type
+            password += uppercase[Math.floor(Math.random() * uppercase.length)];
+            password += lowercase[Math.floor(Math.random() * lowercase.length)];
+            password += numbers[Math.floor(Math.random() * numbers.length)];
+            password += symbols[Math.floor(Math.random() * symbols.length)];
+            
+            // Fill the rest with random characters
+            const allChars = uppercase + lowercase + numbers + symbols;
+            for (let i = 0; i < 8; i++) {
+                password += allChars[Math.floor(Math.random() * allChars.length)];
+            }
+            
+            // Shuffle the password to make it random
+            return password.split('').sort(() => Math.random() - 0.5).join('');
+        }
+
+        function loadProfile() {
+            if (!currentUser) return;
+            
+            document.getElementById('profile-name-input').value = currentUser.name || '';
+            document.getElementById('profile-email-input').value = currentUser.email || '';
+            
+            if (currentUser.profilePic) {
+                document.getElementById('profile-pic').src = currentUser.profilePic;
+            } else {
+                document.getElementById('profile-pic').src = '';
+            }
+        }
+
+        // ==================================================
+        // CHAT FUNCTIONS
+        // ==================================================
+        async function loadConversations() {
+            if (!currentUser || currentUser.role !== 'Admin') return;
+            const conversations = await apiRequest(`/chat/admin/${currentUser.id}`);
+            if (conversations) {
+                const container = document.getElementById('conversations-container');
+                container.innerHTML = conversations.map(c => `
+                    <div class="conversation-item" data-user-id="${c.userId}" style="padding:10px; border-radius:8px; cursor:pointer; transition:0.3s; ${c.unread ? 'background: rgba(255,100,100,0.1); border-left:3px solid var(--danger);' : 'background: rgba(255,255,255,0.05);'}">
+                        <div style="font-weight:bold;">${c.userName}</div>
+                        <div style="font-size:12px; color: var(--muted-color);">${c.lastMessage}</div>
+                    </div>
+                `).join('');
+                
+                // Add click listeners to conversation items
+                document.querySelectorAll('.conversation-item').forEach(item => {
+                    item.addEventListener('click', async function() {
+                        const userId = this.getAttribute('data-user-id');
+                        currentChatUserId = userId;
+                        await loadMessages();
+                    });
+                });
+            }
+        }
+
+        async function loadMessages() {
+            if (!currentUser) return;
+            
+            let otherUserId;
+            let otherUserName;
+            
+            if (currentUser.role === 'Admin') {
+                if (!currentChatUserId) return;
+                otherUserId = currentChatUserId;
+                otherUserName = 'User';
+            } else {
+                otherUserId = ADMIN_ID;
+                otherUserName = ADMIN_NAME;
+            }
+            
+            // Update chat header
+            document.getElementById('chat-header').innerHTML = `<i class="fas fa-user"></i> ${otherUserName}`;
+            
+            // Get messages
+            const messages = await apiRequest(`/chat/${currentUser.id}/${otherUserId}`);
+            if (messages) {
+                const container = document.getElementById('messages-container');
+                container.innerHTML = messages.map(m => {
+                    const isSent = m.senderId === currentUser.id;
+                    return `
+                        <div style="display:flex; justify-content:${isSent ? 'flex-end' : 'flex-start'}">
+                            <div style="max-width:70%; padding:10px 15px; border-radius:12px; background:${isSent ? 'var(--primary)' : 'rgba(255,255,255,0.1)'};">
+                                <div style="font-size:12px; color: rgba(255,255,255,0.6); margin-bottom:5px;">
+                                    ${m.senderName}
+                                </div>
+                                <div>${m.content}</div>
+                                <div style="font-size:10px; margin-top:5px; opacity:0.7;">
+                                    ${formatDate(m.timestamp)}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                container.scrollTop = container.scrollHeight;
+                
+                // Mark as read
+                await apiRequest(`/chat/mark-read/${currentUser.id}/${otherUserId}`, {
+                    method: 'PUT'
+                });
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const content = input.value.trim();
+            if (!content || !currentUser) return;
+            
+            let receiverId;
+            let receiverName;
+            
+            if (currentUser.role === 'Admin') {
+                if (!currentChatUserId) {
+                    alert('Please select a conversation first!');
+                    return;
+                }
+                receiverId = currentChatUserId;
+                receiverName = 'User';
+            } else {
+                receiverId = ADMIN_ID;
+                receiverName = ADMIN_NAME;
+            }
+            
+            const result = await apiRequest('/chat/send', {
+                method: 'POST',
+                body: JSON.stringify({
+                    senderId: currentUser.id,
+                    senderName: currentUser.name,
+                    senderRole: currentUser.role,
+                    receiverId,
+                    receiverName,
+                    content
+                })
+            });
+            
+            if (result) {
+                input.value = '';
+                await loadMessages();
+                if (currentUser.role === 'Admin') {
+                    await loadConversations();
+                }
+            }
+        }
+        
+        function showDashboard(user) {
+            currentUser = user;
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('dashboard-page').classList.remove('hidden');
+            document.getElementById('user-name').textContent = user.name;
+            document.getElementById('user-role').textContent = user.role;
+            
+            // Show/hide tabs based on role
+            const isAdmin = user.role === 'Admin';
+            document.getElementById('admin-tabs').style.display = isAdmin ? 'flex' : 'none';
+            document.getElementById('user-tabs').style.display = isAdmin ? 'none' : 'flex';
+            
+            // Show/hide conversations list
+            document.getElementById('conversations-list').style.display = isAdmin ? 'flex' : 'none';
+            
+            // Show correct tab content
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+            if (isAdmin) {
+                document.getElementById('tab-overview').classList.remove('hidden');
+            } else {
+                document.getElementById('tab-tools').classList.remove('hidden');
+            }
+            
+            updateDashboardStats();
+            if (isAdmin) {
+                loadUsers();
+                loadPhishingReports();
+                loadPasswordStats();
+                loadActivityLogs();
+                loadConversations();
+            } else {
+                loadUserHistory();
+            }
+            loadProfile();
+        }
+
+        // ==================================================
+        // MAIN APP LOGIC
+        // ==================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            startMatrix();
+            
+            let isLoginMode = true;
+            let secretClickCount = 0;
+            
+            // Secret shield icon click counter on login page
+            document.getElementById('shield-icon').addEventListener('click', function() {
+                secretClickCount++;
+                if (secretClickCount >= 5) {
+                    secretClickCount = 0;
+                    // Fill in admin credentials
+                    document.getElementById('email-input').value = 'abdullahiabubakaryusuf170@gmail.com';
+                    document.getElementById('password-input').value = '@habu1234';
+                    alert('Admin credentials filled! Now click SECURE ACCESS!');
+                }
+            });
+
+            // Toggle Login/Register
+            document.getElementById('toggle-register').addEventListener('click', function() {
+                isLoginMode = !isLoginMode;
+                if (isLoginMode) {
+                    document.getElementById('form-title').textContent = 'LOGIN';
+                    document.getElementById('btn-text').textContent = 'SECURE ACCESS';
+                    document.getElementById('toggle-register').textContent = 'REGISTER NEW USER';
+                } else {
+                    document.getElementById('form-title').textContent = 'REGISTER';
+                    document.getElementById('btn-text').textContent = 'ESTABLISH LINK';
+                    document.getElementById('toggle-register').textContent = 'ALREADY HAVE AN ACCOUNT? LOGIN';
+                }
+                document.getElementById('email-input').value = '';
+                document.getElementById('password-input').value = '';
+                document.getElementById('login-message').textContent = '';
+            });
+
+            // Forgot Password
+            document.getElementById('forgot-btn').addEventListener('click', async function() {
+                const email = prompt('Please enter your registered email to recover your password:');
+                if (!email) return;
+                
+                const result = await apiRequest('/auth/recover', {
+                    method: 'POST',
+                    body: JSON.stringify({ email })
+                });
+                
+                if (result.success) {
+                    alert(`Password recovery successful!\nName: ${result.name}\nPassword: ${result.password}`);
+                } else {
+                    alert(result.message || 'No account found with that email!');
+                }
+            });
+
+            // Login Form Submit
+            document.getElementById('login-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const email = document.getElementById('email-input').value;
+                const password = document.getElementById('password-input').value;
+                const messageDiv = document.getElementById('login-message');
+
+                let result;
+                if (isLoginMode) {
+                    result = await apiRequest('/auth/login', {
+                        method: 'POST',
+                        body: JSON.stringify({ email, password })
+                    });
+                    
+                    if (result.success) {
+                        showDashboard(result.user);
+                    } else {
+                        messageDiv.textContent = result.message || 'Invalid email or password!';
+                    }
+                } else {
+                    result = await apiRequest('/auth/register', {
+                        method: 'POST',
+                        body: JSON.stringify({ email, password })
+                    });
+                    
+                    if (result.success) {
+                        showDashboard(result.user);
+                    } else {
+                        messageDiv.textContent = result.message || 'Email already registered!';
+                    }
+                }
+                
+                updateDashboardStats();
+            });
+
+            // Logout button
+            document.getElementById('logout-btn').addEventListener('click', function() {
+                if (confirm('Are you sure you want to log out?')) {
+                    currentUser = null;
+                    document.getElementById('dashboard-page').classList.add('hidden');
+                    document.getElementById('login-page').classList.remove('hidden');
+                    document.getElementById('email-input').value = '';
+                    document.getElementById('password-input').value = '';
+                    document.getElementById('login-message').textContent = '';
+                    isLoginMode = true;
+                    document.getElementById('form-title').textContent = 'LOGIN';
+                    document.getElementById('btn-text').textContent = 'SECURE ACCESS';
+                    document.getElementById('toggle-register').textContent = 'REGISTER NEW USER';
+                }
+            });
+
+            // Tab switching
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                    document.getElementById(`tab-${this.dataset.tab}`).classList.remove('hidden');
+                    
+                    // Load tab-specific data
+                    switch(this.dataset.tab) {
+                        case 'users': loadUsers(); break;
+                        case 'phishing-reports': loadPhishingReports(); break;
+                        case 'password-stats': loadPasswordStats(); break;
+                        case 'activity-logs': loadActivityLogs(); break;
+                        case 'history': loadUserHistory(); break;
+                        case 'profile': loadProfile(); break;
+                        case 'chat': 
+                            if (currentUser.role === 'Admin') {
+                                loadConversations();
+                            } else {
+                                loadMessages();
+                            }
+                            break;
+                    }
+                });
+            });
+
+            // Chat send button
+            document.getElementById('send-btn').addEventListener('click', sendMessage);
+
+            // Chat input enter key
+            document.getElementById('chat-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            // Profile Picture Upload
+            document.getElementById('profile-pic-input').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('profile-pic').src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Profile Form Submit
+            document.getElementById('profile-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                if (!currentUser) return;
+                
+                const newName = document.getElementById('profile-name-input').value;
+                const newEmail = document.getElementById('profile-email-input').value;
+                const newPassword = document.getElementById('profile-password-input').value;
+                const newProfilePic = document.getElementById('profile-pic').src;
+                
+                // Update user in local storage
+                const users = getLocalData('sg_users');
+                const userIndex = users.findIndex(u => u.id === currentUser.id);
+                
+                if (userIndex !== -1) {
+                    users[userIndex] = {
+                        ...users[userIndex],
+                        name: newName,
+                        email: newEmail,
+                        profilePic: newProfilePic
+                    };
+                    
+                    if (newPassword) {
+                        users[userIndex].password = newPassword;
+                    }
+                    
+                    setLocalData('sg_users', users);
+                    
+                    // Update currentUser
+                    currentUser = users[userIndex];
+                    
+                    // Update dashboard display
+                    document.getElementById('user-name').textContent = currentUser.name;
+                    
+                    alert('Profile updated successfully!');
+                }
+            });
+
+            // Password Analyzer (Admin Overview)
+            document.getElementById('analyze-btn').addEventListener('click', async function() {
+                const input = document.getElementById('password-check-input').value;
+                if (!input) return;
+                
+                const result = await apiRequest('/tools/password-analyze', {
+                    method: 'POST',
+                    body: JSON.stringify({ password: input, userId: currentUser?.id })
+                });
+                
+                if (result) {
+                    const label = result.label;
+                    const score = result.score;
+                    const color = score === 5 ? 'var(--success)' : score >= 3 ? 'var(--warning)' : 'var(--danger)';
+                    
+                    document.getElementById('pass-label').textContent = label;
+                    document.getElementById('pass-label').style.color = color;
+                    document.getElementById('pass-score').textContent = score + '/5';
+                    document.getElementById('pass-fill').style.width = (score*20) + '%';
+                    document.getElementById('pass-fill').style.background = color;
+                    
+                    // Show time to crack
+                    const timeToCrackDiv = document.getElementById('pass-time-to-crack');
+                    const timeToCrack = calculateTimeToCrack(input);
+                    timeToCrackDiv.innerHTML = `<strong>⏱️ Time to Crack:</strong> ${timeToCrack}`;
+                    
+                    const checksDiv = document.getElementById('pass-checks');
+                    checksDiv.innerHTML = '';
+                    for (let key in result.checks) {
+                        const checkDiv = document.createElement('div');
+                        checkDiv.className = 'check-item';
+                        const icon = result.checks[key] ? '<i class="fas fa-check" style="color:var(--success)"></i>' : '<i class="fas fa-times" style="color:var(--danger)"></i>';
+                        checkDiv.innerHTML = icon + ' ' + key;
+                        checksDiv.appendChild(checkDiv);
+                    }
+                    
+                    document.getElementById('password-result').classList.remove('hidden');
+                    updateDashboardStats();
+                }
+            });
+
+            // Phishing Scanner (Admin Overview)
+            document.getElementById('scan-btn').addEventListener('click', async function() {
+                const url = document.getElementById('phish-url-input').value;
+                if (!url) return;
+                
+                // Hide previous result
+                document.getElementById('phish-result').classList.add('hidden');
+                
+                // First check trusted domains and detect phishing on frontend for detailed info
+                let frontendResult = checkUrl(url);
+                if (!frontendResult) {
+                    frontendResult = detectPhishing(url);
+                }
+                
+                // Also send to backend to save to DB
+                await apiRequest('/tools/phishing-scan', {
+                    method: 'POST',
+                    body: JSON.stringify({ url, userId: currentUser?.id })
+                });
+                
+                if (frontendResult) {
+                    let color;
+                    if (frontendResult.status === 'LIKELY SAFE') {
+                        color = 'var(--success)';
+                    } else if (frontendResult.status === 'SUSPICIOUS') {
+                        color = 'var(--warning)';
+                    } else {
+                        color = 'var(--danger)';
+                    }
+                    
+                    document.getElementById('phish-status').textContent = frontendResult.status;
+                    document.getElementById('phish-status').style.color = color;
+                    document.getElementById('phish-score').textContent = frontendResult.score + '% RISK';
+                    
+                    // Calculate security score (reverse of risk score)
+                    const securityScore = 100 - frontendResult.score;
+                    document.getElementById('phish-score-fill').style.width = securityScore + '%';
+                    document.getElementById('phish-score-fill').style.background = color;
+                    
+                    // Extract domain from URL
+                    let domain = url;
+                    try {
+                        const hostname = new URL(url.startsWith('http') ? url : 'https://' + url).hostname;
+                        domain = hostname.replace(/^www\./, '');
+                    } catch {}
+                    
+                    // Generate domain details
+                    const domainDetails = document.getElementById('phish-domain-details');
+                    const sslValid = url.toLowerCase().startsWith('https://');
+                    const domainAge = getDomainAge(domain);
+                    const blacklistStatus = getBlacklistStatus(domain, frontendResult.score);
+                    
+                    domainDetails.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; margin:5px 0;">
+                            <span>Domain:</span>
+                            <span style="font-weight:bold;">${domain}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin:5px 0;">
+                            <span>SSL:</span>
+                            <span style="color: ${sslValid ? 'var(--success)' : 'var(--danger)'}">${sslValid ? 'Valid ✅' : 'Invalid ❌'}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin:5px 0;">
+                            <span>Domain Age:</span>
+                            <span style="color: ${domainAge >= 5 ? 'var(--success)' : 'var(--warning)'}">${domainAge} years ${domainAge >= 5 ? '✅' : '⚠️'}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin:5px 0;">
+                            <span>Blacklist Status:</span>
+                            <span style="color: ${blacklistStatus.color}">${blacklistStatus.status} ${blacklistStatus.icon}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin:5px 0;">
+                            <span>Risk Score:</span>
+                            <span style="color: ${frontendResult.score < 30 ? 'var(--success)' : frontendResult.score < 60 ? 'var(--warning)' : 'var(--danger)'}">${frontendResult.score}/100 ${frontendResult.score < 30 ? '✅' : '⚠️'}</span>
+                        </div>
+                    `;
+                    
+                    // Display reasons
+                    const reasonsDiv = document.getElementById('phish-reasons');
+                    reasonsDiv.innerHTML = '';
+                    if (frontendResult.reasons && frontendResult.reasons.length > 0) {
+                        frontendResult.reasons.forEach(reason => {
+                            const reasonEl = document.createElement('div');
+                            reasonEl.style.cssText = 'padding:8px; border-left:3px solid ' + color + '; margin:5px 0; background:rgba(255,255,255,0.05);';
+                            reasonEl.textContent = '• ' + reason;
+                            reasonsDiv.appendChild(reasonEl);
+                        });
+                    } else {
+                        const safeEl = document.createElement('div');
+                        safeEl.style.cssText = 'padding:8px; color:var(--success);';
+                        safeEl.textContent = 'No suspicious indicators found.';
+                        reasonsDiv.appendChild(safeEl);
+                    }
+                    
+                    document.getElementById('phish-result').classList.remove('hidden');
+                    updateDashboardStats();
+                }
+            });
+
+            // Password Analyzer (User Tools)
+            document.getElementById('user-analyze-btn').addEventListener('click', async function() {
+                const input = document.getElementById('user-password-check-input').value;
+                if (!input) return;
+                
+                const result = await apiRequest('/tools/password-analyze', {
+                    method: 'POST',
+                    body: JSON.stringify({ password: input, userId: currentUser?.id })
+                });
+                
+                if (result) {
+                    const label = result.label;
+                    const score = result.score;
+                    const color = score === 5 ? 'var(--success)' : score >= 3 ? 'var(--warning)' : 'var(--danger)';
+                    
+                    document.getElementById('user-pass-label').textContent = label;
+                    document.getElementById('user-pass-label').style.color = color;
+                    document.getElementById('user-pass-score').textContent = score + '/5';
+                    document.getElementById('user-pass-fill').style.width = (score*20) + '%';
+                    document.getElementById('user-pass-fill').style.background = color;
+                    
+                    // Show time to crack
+                    const timeToCrackDiv = document.getElementById('user-pass-time-to-crack');
+                    const timeToCrack = calculateTimeToCrack(input);
+                    timeToCrackDiv.innerHTML = `<strong>⏱️ Time to Crack:</strong> ${timeToCrack}`;
+                    
+                    const checksDiv = document.getElementById('user-pass-checks');
+                    checksDiv.innerHTML = '';
+                    for (let key in result.checks) {
+                        const checkDiv = document.createElement('div');
+                        checkDiv.className = 'check-item';
+                        const icon = result.checks[key] ? '<i class="fas fa-check" style="color:var(--success)"></i>' : '<i class="fas fa-times" style="color:var(--danger)"></i>';
+                        checkDiv.innerHTML = icon + ' ' + key;
+                        checksDiv.appendChild(checkDiv);
+                    }
+                    
+                    document.getElementById('user-password-result').classList.remove('hidden');
+                    updateDashboardStats();
+                }
+            });
+
+            // Generate Password (Admin)
+            document.getElementById('gen-pass-btn').addEventListener('click', function() {
+                const newPass = generateStrongPassword();
+                document.getElementById('password-check-input').value = newPass;
+                document.getElementById('password-result').classList.add('hidden');
+            });
+
+            // Generate Password (User)
+            document.getElementById('user-gen-pass-btn').addEventListener('click', function() {
+                const newPass = generateStrongPassword();
+                document.getElementById('user-password-check-input').value = newPass;
+                document.getElementById('user-password-result').classList.add('hidden');
+            });
+
+            // Hide Results when Typing (Admin)
+            document.getElementById('password-check-input').addEventListener('input', function() {
+                document.getElementById('password-result').classList.add('hidden');
+            });
+
+            // Hide Results when Typing (User)
+            document.getElementById('user-password-check-input').addEventListener('input', function() {
+                document.getElementById('user-password-result').classList.add('hidden');
+            });
+            
+            // Hide Phishing Result when Typing (Admin)
+            document.getElementById('phish-url-input').addEventListener('input', function() {
+                document.getElementById('phish-result').classList.add('hidden');
+            });
+            
+            // Hide Phishing Result when Typing (User)
+            document.getElementById('user-phish-url-input').addEventListener('input', function() {
+                document.getElementById('user-phish-result').classList.add('hidden');
+            });
+            
+            // Clear All Phishing Reports
+            document.getElementById('clear-phishing-btn').addEventListener('click', async function() {
+                if (confirm('Are you sure you want to clear ALL phishing reports?')) {
+                    await apiRequest('/admin/phishing-reports/clear', {
+                        method: 'DELETE'
+                    });
+                    loadPhishingReports();
+                }
+            });
+            
+            // Clear All Password Stats
+            document.getElementById('clear-password-stats-btn').addEventListener('click', async function() {
+                if (confirm('Are you sure you want to clear ALL password stats?')) {
+                    await apiRequest('/admin/password-stats/clear', {
+                        method: 'DELETE'
+                    });
+                    loadPasswordStats();
+                }
+            });
+            
+            // Clear All Activity Logs
+            document.getElementById('clear-logs-btn').addEventListener('click', async function() {
+                if (confirm('Are you sure you want to clear ALL activity logs?')) {
+                    await apiRequest('/admin/logs/clear', {
+                        method: 'DELETE'
+                    });
+                    loadActivityLogs();
+                }
+            });
+
+            // Clear All History
+            document.getElementById('clear-history-btn').addEventListener('click', async function() {
+                if (confirm('Are you sure you want to clear all scan history?')) {
+                    if (currentUser) {
+                        await apiRequest(`/user/history/clear/${currentUser.id}`);
+                        loadUserHistory();
+                    }
+                }
+            });
+
+            // Phishing Scanner (User Tools)
+            document.getElementById('user-scan-btn').addEventListener('click', async function() {
+                const url = document.getElementById('user-phish-url-input').value;
+                if (!url) return;
+                
+                // Hide previous result
+                document.getElementById('user-phish-result').classList.add('hidden');
+                
+                // First check trusted domains and detect phishing on frontend for detailed info
+                let frontendResult = checkUrl(url);
+                if (!frontendResult) {
+                    frontendResult = detectPhishing(url);
+                }
+                
+                // Also send to backend to save to DB
+                await apiRequest('/tools/phishing-scan', {
+                    method: 'POST',
+                    body: JSON.stringify({ url, userId: currentUser?.id })
+                });
+                
+                if (frontendResult) {
+                    let color;
+                    if (frontendResult.status === 'LIKELY SAFE') {
+                        color = 'var(--success)';
+                    } else if (frontendResult.status === 'SUSPICIOUS') {
+                        color = 'var(--warning)';
+                    } else {
+                        color = 'var(--danger)';
+                    }
+                    
+                    document.getElementById('user-phish-status').textContent = frontendResult.status;
+                    document.getElementById('user-phish-status').style.color = color;
+                    document.getElementById('user-phish-score').textContent = frontendResult.score + '% RISK';
+                    
+                    // Calculate security score (reverse of risk score)
+                    const securityScore = 100 - frontendResult.score;
+                    document.getElementById('user-phish-score-fill').style.width = securityScore + '%';
+                    document.getElementById('user-phish-score-fill').style.background = color;
+                    
+                    // Extract domain from URL
+                    let domain = url;
+                    try {
+                        const hostname = new URL(url.startsWith('http') ? url : 'https://' + url).hostname;
+                        domain = hostname.replace(/^www\./, '');
+                    } catch {}
+                    
+                    // Generate domain details
+                    const domainDetails = document.getElementById('user-phish-domain-details');
+                    const sslValid = url.toLowerCase().startsWith('https://');
+                    const domainAge = getDomainAge(domain);
+                    const blacklistStatus = getBlacklistStatus(domain, frontendResult.score);
+                    
+                    domainDetails.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; margin:5px 0;">
+                            <span>Domain:</span>
+                            <span style="font-weight:bold;">${domain}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin:5px 0;">
+                            <span>SSL:</span>
+                            <span style="color: ${sslValid ? 'var(--success)' : 'var(--danger)'}">${sslValid ? 'Valid ✅' : 'Invalid ❌'}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin:5px 0;">
+                            <span>Domain Age:</span>
+                            <span style="color: ${domainAge >= 5 ? 'var(--success)' : 'var(--warning)'}">${domainAge} years ${domainAge >= 5 ? '✅' : '⚠️'}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin:5px 0;">
+                            <span>Blacklist Status:</span>
+                            <span style="color: ${blacklistStatus.color}">${blacklistStatus.status} ${blacklistStatus.icon}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin:5px 0;">
+                            <span>Risk Score:</span>
+                            <span style="color: ${frontendResult.score < 30 ? 'var(--success)' : frontendResult.score < 60 ? 'var(--warning)' : 'var(--danger)'}">${frontendResult.score}/100 ${frontendResult.score < 30 ? '✅' : '⚠️'}</span>
+                        </div>
+                    `;
+                    
+                    // Display reasons
+                    const reasonsDiv = document.getElementById('user-phish-reasons');
+                    reasonsDiv.innerHTML = '';
+                    if (frontendResult.reasons && frontendResult.reasons.length > 0) {
+                        frontendResult.reasons.forEach(reason => {
+                            const reasonEl = document.createElement('div');
+                            reasonEl.style.cssText = 'padding:8px; border-left:3px solid ' + color + '; margin:5px 0; background:rgba(255,255,255,0.05);';
+                            reasonEl.textContent = '• ' + reason;
+                            reasonsDiv.appendChild(reasonEl);
+                        });
+                    } else {
+                        const safeEl = document.createElement('div');
+                        safeEl.style.cssText = 'padding:8px; color:var(--success);';
+                        safeEl.textContent = 'No suspicious indicators found.';
+                        reasonsDiv.appendChild(safeEl);
+                    }
+                    
+                    document.getElementById('user-phish-result').classList.remove('hidden');
+                    loadUserHistory();
+                    updateDashboardStats();
+                }
+            });
+
+            // User Management - Add User
+            document.getElementById('add-user-btn').addEventListener('click', function() {
+                document.getElementById('modal-title').textContent = 'ADD USER';
+                document.getElementById('edit-user-id').value = '';
+                document.getElementById('user-name-input').value = '';
+                document.getElementById('user-email-input').value = '';
+                document.getElementById('user-password-input').value = '';
+                document.getElementById('user-role-input').value = 'User';
+                document.getElementById('user-modal').classList.remove('hidden');
+            });
+
+            // User Management - Edit User
+            window.editUser = async function(userId) {
+                const users = await apiRequest('/admin/users');
+                const user = users.find(u => u.id === userId);
+                if (!user) return;
+                
+                document.getElementById('modal-title').textContent = 'EDIT USER';
+                document.getElementById('edit-user-id').value = user.id;
+                document.getElementById('user-name-input').value = user.name;
+                document.getElementById('user-email-input').value = user.email;
+                document.getElementById('user-password-input').value = '';
+                document.getElementById('user-role-input').value = user.role;
+                document.getElementById('user-modal').classList.remove('hidden');
+            };
+
+            // User Management - Delete User
+            window.deleteUser = async function(userId) {
+                if (!confirm('Are you sure you want to delete this user?')) return;
+                
+                const result = await apiRequest(`/admin/users/${userId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (result.success) {
+                    loadUsers();
+                    updateDashboardStats();
+                } else {
+                    alert(result.message || 'Failed to delete user');
+                }
+            };
+
+            // User Modal - Cancel
+            document.getElementById('cancel-modal-btn').addEventListener('click', function() {
+                document.getElementById('user-modal').classList.add('hidden');
+            });
+
+            // User Modal - Submit
+            document.getElementById('user-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const userId = document.getElementById('edit-user-id').value;
+                const userData = {
+                    name: document.getElementById('user-name-input').value,
+                    email: document.getElementById('user-email-input').value,
+                    role: document.getElementById('user-role-input').value
+                };
+                
+                const password = document.getElementById('user-password-input').value;
+                if (password) userData.password = password;
+                
+                let result;
+                if (userId) {
+                    result = await apiRequest(`/admin/users/${userId}`, {
+                        method: 'PUT',
+                        body: JSON.stringify(userData)
+                    });
+                } else {
+                    if (!password) {
+                        alert('Password is required for new users');
+                        return;
+                    }
+                    result = await apiRequest('/admin/users', {
+                        method: 'POST',
+                        body: JSON.stringify(userData)
+                    });
+                }
+                
+                if (result.success) {
+                    document.getElementById('user-modal').classList.add('hidden');
+                    loadUsers();
+                    updateDashboardStats();
+                } else {
+                    alert(result.message || 'Failed to save user');
+                }
+            });
+
+            // Settings - Save
+            document.getElementById('save-settings-btn').addEventListener('click', async function() {
+                const systemStatus = document.getElementById('system-status-select').value;
+                const result = await apiRequest('/admin/settings', {
+                    method: 'PUT',
+                    body: JSON.stringify({ systemStatus })
+                });
+                
+                if (result.success) {
+                    updateDashboardStats();
+                    alert('Settings saved successfully');
+                }
+            });
+            
+            // Settings - Reset All Stats
+            document.getElementById('reset-all-stats-btn').addEventListener('click', async function() {
+                if (confirm('Are you sure you want to reset ALL system stats? This cannot be undone!')) {
+                    const result = await apiRequest('/admin/stats/reset', {
+                        method: 'POST'
+                    });
+                    
+                    if (result.success) {
+                        updateDashboardStats();
+                        loadActivityLogs();
+                        alert('All system stats have been reset!');
+                    }
+                }
+            });
+
+            // Check if already logged in
+            const savedUser = localStorage.getItem('sg_current_user');
+            if (savedUser) {
+                try {
+                    const user = JSON.parse(savedUser);
+                    // For demo, we'll just show the dashboard - in real app you'd verify with backend
+                    showDashboard(user);
+                } catch {}
+            }
+        });
+    </script>
+</body>
+</html>
