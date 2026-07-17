@@ -29,7 +29,7 @@ app.use(morgan('dev')); // Logging
 // --- Connect to MongoDB ---
 const connectDB = async () => {
     try {
-        await mongoose.connect('mongodb://localhost:27017/securityguard');
+        await mongoose.connect('mongodb+srv://yusufabdullahiabubakar418_db_user:<db_password>@security-guard-soc.vep2bnl.mongodb.net/?appName=Security-guard-soc');
         console.log('MongoDB connected successfully');
         
         // Initialize default data if it doesn't exist
