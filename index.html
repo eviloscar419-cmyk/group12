@@ -479,10 +479,9 @@
                                 <span id="pass-score" class="orbitron">0/5</span>
                             </div>
                             <div class="strength-bar">
-                                <div id="pass-fill" class="strength-fill" style="width:0; background:var(--danger)"></div>
-                            </div>
-                            <div id="pass-time-to-crack" style="margin:15px 0; padding:10px; background:rgba(255,255,255,0.05); border-radius:5px;"></div>
-                            <div id="pass-checks" class="check-grid"></div>
+                        <div id="pass-fill" class="strength-fill" style="width:0; background:var(--danger)"></div>
+                    </div>
+                    <div id="pass-checks" class="check-grid"></div>
                         </div>
                     </div>
                     <!-- PHISHING TOOL -->
@@ -536,10 +535,9 @@
                                 <span id="user-pass-score" class="orbitron">0/5</span>
                             </div>
                             <div class="strength-bar">
-                                <div id="user-pass-fill" class="strength-fill" style="width:0; background:var(--danger)"></div>
-                            </div>
-                            <div id="user-pass-time-to-crack" style="margin:15px 0; padding:10px; background:rgba(255,255,255,0.05); border-radius:5px;"></div>
-                            <div id="user-pass-checks" class="check-grid"></div>
+                        <div id="user-pass-fill" class="strength-fill" style="width:0; background:var(--danger)"></div>
+                    </div>
+                    <div id="user-pass-checks" class="check-grid"></div>
                         </div>
                     </div>
                     <div class="glass-card">
@@ -841,9 +839,6 @@
         let ADMIN_ID = 1; // ID of admin user in offline mode
         let ADMIN_NAME = 'Admin';
 
-        // ==================================================
-        // MATRIX BACKGROUND
-        // ==================================================
         function startMatrix() {
             const canvas = document.getElementById('bg-canvas');
             const ctx = canvas.getContext('2d');
@@ -876,9 +871,6 @@
             draw();
         }
 
-        // ==================================================
-        // LOCAL STORAGE HELPERS
-        // ==================================================
         function getLocalData(key, defaultValue) {
             const data = localStorage.getItem(key);
             return data ? JSON.parse(data) : defaultValue;
@@ -950,9 +942,6 @@
             setLocalData('sg_activity_logs', logs);
         }
 
-        // ==================================================
-        // Phishing Detection Functions
-        // ==================================================
         function checkUrl(url) { 
             const trustedDomains = [ 
                 "google.com", 
@@ -1113,129 +1102,6 @@
             }; 
         }
 
-        // ==================================================
-        // Calculate time to crack password
-        // ==================================================
-        function calculateTimeToCrack(password) {
-            // Calculate possible characters in the password
-            let possibleChars = 0;
-            
-            if (/[a-z]/.test(password)) possibleChars += 26; // lowercase
-            if (/[A-Z]/.test(password)) possibleChars += 26; // uppercase
-            if (/[0-9]/.test(password)) possibleChars += 10; // numbers
-            if (/[^a-zA-Z0-9]/.test(password)) possibleChars += 32; // symbols (common ones)
-            
-            if (possibleChars === 0) possibleChars = 1;
-            
-            // Total combinations
-            const totalCombinations = Math.pow(possibleChars, password.length);
-            
-            // Assume 10 billion guesses per second (fast computer)
-            const guessesPerSecond = 10_000_000_000;
-            const secondsToCrack = totalCombinations / guessesPerSecond;
-            
-            // Convert to human-readable format
-            const secondsInMinute = 60;
-            const secondsInHour = 60 * 60;
-            const secondsInDay = 24 * 60 * 60;
-            const secondsInYear = 365 * 24 * 60 * 60;
-            
-            if (secondsToCrack < 1) {
-                return "Instantly cracked!";
-            } else if (secondsToCrack < secondsInMinute) {
-                const seconds = Math.round(secondsToCrack);
-                return `${seconds} second${seconds !== 1 ? 's' : ''} to crack`;
-            } else if (secondsToCrack < secondsInHour) {
-                const minutes = Math.round(secondsToCrack / secondsInMinute);
-                return `${minutes} minute${minutes !== 1 ? 's' : ''} to crack`;
-            } else if (secondsToCrack < secondsInDay) {
-                const hours = Math.round(secondsToCrack / secondsInHour);
-                return `${hours} hour${hours !== 1 ? 's' : ''} to crack`;
-            } else if (secondsToCrack < secondsInYear) {
-                const days = Math.round(secondsToCrack / secondsInDay);
-                return `${days} day${days !== 1 ? 's' : ''} to crack`;
-            } else {
-                const years = secondsToCrack / secondsInYear;
-                if (years < 1_000) {
-                    return `${Math.round(years)} year${Math.round(years) !== 1 ? 's' : ''} to crack`;
-                } else if (years < 1_000_000) {
-                    return `${(years / 1000).toFixed(1)} thousand years to crack`;
-                } else if (years < 1_000_000_000) {
-                    return `${(years / 1_000_000).toFixed(1)} million years to crack`;
-                } else {
-                    return `${(years / 1_000_000_000).toFixed(1)} billion years to crack`;
-                }
-            }
-        }
-
-        // ==================================================
-        // Get realistic domain age (estimates for well-known domains)
-        // ==================================================
-        function getDomainAge(domain) {
-            // Realistic domain ages for common sites
-            const domainAges = {
-                'google.com': 26, // Google registered 1997
-                'www.google.com': 26,
-                'microsoft.com': 30, // Microsoft registered 1994
-                'www.microsoft.com': 30,
-                'github.com': 16, // GitHub registered 2008
-                'www.github.com': 16,
-                'facebook.com': 20, // Facebook registered 2004
-                'www.facebook.com': 20,
-                'instagram.com': 14, // Instagram registered 2010
-                'www.instagram.com': 14,
-                'twitter.com': 18, // Twitter registered 2006
-                'www.twitter.com': 18,
-                'linkedin.com': 21, // LinkedIn registered 2003
-                'www.linkedin.com': 21,
-                'youtube.com': 19, // YouTube registered 2005
-                'www.youtube.com': 19,
-                'openai.com': 9, // OpenAI registered 2015
-                'www.openai.com': 9,
-                'abu.edu.ng': 45, // Estimate for ABU
-                'www.abu.edu.ng': 45
-            };
-            
-            if (domainAges[domain]) {
-                return domainAges[domain];
-            }
-            
-            // For unknown domains, estimate based on risk score
-            // Newer domains are more risky
-            if (domain.includes('-') || domain.endsWith('.xyz') || domain.endsWith('.top')) {
-                return Math.floor(Math.random() * 2) + 1; // 1-2 years old (suspicious)
-            } else {
-                return Math.floor(Math.random() * 15) + 5; // 5-20 years old
-            }
-        }
-
-        // ==================================================
-        // Check if domain is in blacklist (based on phishing score)
-        // ==================================================
-        function getBlacklistStatus(domain, phishingScore) {
-            // Known bad domains
-            const blacklistedDomains = [
-                'paypal-secure-login.xyz',
-                'bankofamerica-verify.com',
-                'facebook-login-secure.top'
-            ];
-            
-            if (blacklistedDomains.includes(domain)) {
-                return { status: 'Blacklisted', color: 'var(--danger)', icon: '⚠️' };
-            }
-            
-            if (phishingScore >= 70) {
-                return { status: 'Likely Blacklisted', color: 'var(--danger)', icon: '⚠️' };
-            } else if (phishingScore >= 40) {
-                return { status: 'Under Review', color: 'var(--warning)', icon: '⏳' };
-            } else {
-                return { status: 'Clean', color: 'var(--success)', icon: '✅' };
-            }
-        }
-
-        // ==================================================
-        // API HELPERS (Offline Version)
-        // ==================================================
         async function apiRequest(endpoint, options = {}) {
             initDefaultData();
             
@@ -1695,9 +1561,6 @@
             return { success: false, message: 'Unknown endpoint!' };
         }
 
-        // ==================================================
-        // UI HELPERS
-        // ==================================================
         function formatDate(isoString) {
             return new Date(isoString).toLocaleString();
         }
@@ -1710,13 +1573,11 @@
                 case 'HIGH RISK PHISHING': return 'status-danger';
                 case 'DANGEROUS': return 'status-danger';
                 case 'INVALID URL': return 'status-danger';
+                case 'DOES NOT EXIST': return 'status-danger';
                 default: return '';
             }
         }
 
-        // ==================================================
-        // DASHBOARD FUNCTIONS
-        // ==================================================
         async function updateDashboardStats() {
             const stats = await apiRequest('/stats');
             if (stats) {
@@ -1934,9 +1795,6 @@
             }
         }
 
-        // ==================================================
-        // CHAT FUNCTIONS
-        // ==================================================
         async function loadConversations() {
             if (!currentUser || currentUser.role !== 'Admin') return;
             const conversations = await apiRequest(`/chat/admin/${currentUser.id}`);
@@ -2084,9 +1942,6 @@
             loadProfile();
         }
 
-        // ==================================================
-        // MAIN APP LOGIC
-        // ==================================================
         document.addEventListener('DOMContentLoaded', function() {
             startMatrix();
             
@@ -2300,10 +2155,7 @@
                     document.getElementById('pass-fill').style.width = (score*20) + '%';
                     document.getElementById('pass-fill').style.background = color;
                     
-                    // Show time to crack
-                    const timeToCrackDiv = document.getElementById('pass-time-to-crack');
-                    const timeToCrack = calculateTimeToCrack(input);
-                    timeToCrackDiv.innerHTML = `<strong>⏱️ Time to Crack:</strong> ${timeToCrack}`;
+
                     
                     const checksDiv = document.getElementById('pass-checks');
                     checksDiv.innerHTML = '';
@@ -2328,34 +2180,36 @@
                 // Hide previous result
                 document.getElementById('phish-result').classList.add('hidden');
                 
-                // First check trusted domains and detect phishing on frontend for detailed info
-                let frontendResult = checkUrl(url);
-                if (!frontendResult) {
-                    frontendResult = detectPhishing(url);
-                }
-                
-                // Also send to backend to save to DB
-                await apiRequest('/tools/phishing-scan', {
+                // Get scan result from backend
+                const backendResult = await apiRequest('/tools/phishing-scan', {
                     method: 'POST',
                     body: JSON.stringify({ url, userId: currentUser?.id })
                 });
                 
-                if (frontendResult) {
+                let result;
+                if (backendResult && backendResult.url) {
+                    result = backendResult;
+                } else {
+                    // Fallback to frontend-only detection
+                    result = checkUrl(url) || detectPhishing(url);
+                }
+                
+                if (result) {
                     let color;
-                    if (frontendResult.status === 'LIKELY SAFE') {
+                    if (result.status === 'SAFE' || result.status === 'LIKELY SAFE') {
                         color = 'var(--success)';
-                    } else if (frontendResult.status === 'SUSPICIOUS') {
+                    } else if (result.status === 'SUSPICIOUS') {
                         color = 'var(--warning)';
                     } else {
                         color = 'var(--danger)';
                     }
                     
-                    document.getElementById('phish-status').textContent = frontendResult.status;
+                    document.getElementById('phish-status').textContent = result.status;
                     document.getElementById('phish-status').style.color = color;
-                    document.getElementById('phish-score').textContent = frontendResult.score + '% RISK';
+                    document.getElementById('phish-score').textContent = result.score + '% RISK';
                     
                     // Calculate security score (reverse of risk score)
-                    const securityScore = 100 - frontendResult.score;
+                    const securityScore = 100 - result.score;
                     document.getElementById('phish-score-fill').style.width = securityScore + '%';
                     document.getElementById('phish-score-fill').style.background = color;
                     
@@ -2369,8 +2223,20 @@
                     // Generate domain details
                     const domainDetails = document.getElementById('phish-domain-details');
                     const sslValid = url.toLowerCase().startsWith('https://');
-                    const domainAge = getDomainAge(domain);
-                    const blacklistStatus = getBlacklistStatus(domain, frontendResult.score);
+                    
+                    // Simple blacklist check without the function
+                    let blacklistColor = 'var(--success)';
+                    let blacklistText = 'Clean';
+                    let blacklistIcon = '✅';
+                    if (result.score >= 70) {
+                        blacklistColor = 'var(--danger)';
+                        blacklistText = 'Likely Blacklisted';
+                        blacklistIcon = '⚠️';
+                    } else if (result.score >= 40) {
+                        blacklistColor = 'var(--warning)';
+                        blacklistText = 'Under Review';
+                        blacklistIcon = '⏳';
+                    }
                     
                     domainDetails.innerHTML = `
                         <div style="display:flex; justify-content:space-between; margin:5px 0;">
@@ -2382,24 +2248,20 @@
                             <span style="color: ${sslValid ? 'var(--success)' : 'var(--danger)'}">${sslValid ? 'Valid ✅' : 'Invalid ❌'}</span>
                         </div>
                         <div style="display:flex; justify-content:space-between; margin:5px 0;">
-                            <span>Domain Age:</span>
-                            <span style="color: ${domainAge >= 5 ? 'var(--success)' : 'var(--warning)'}">${domainAge} years ${domainAge >= 5 ? '✅' : '⚠️'}</span>
-                        </div>
-                        <div style="display:flex; justify-content:space-between; margin:5px 0;">
                             <span>Blacklist Status:</span>
-                            <span style="color: ${blacklistStatus.color}">${blacklistStatus.status} ${blacklistStatus.icon}</span>
+                            <span style="color: ${blacklistColor}">${blacklistText} ${blacklistIcon}</span>
                         </div>
                         <div style="display:flex; justify-content:space-between; margin:5px 0;">
                             <span>Risk Score:</span>
-                            <span style="color: ${frontendResult.score < 30 ? 'var(--success)' : frontendResult.score < 60 ? 'var(--warning)' : 'var(--danger)'}">${frontendResult.score}/100 ${frontendResult.score < 30 ? '✅' : '⚠️'}</span>
+                            <span style="color: ${result.score < 30 ? 'var(--success)' : result.score < 60 ? 'var(--warning)' : 'var(--danger)'}">${result.score}/100 ${result.score < 30 ? '✅' : '⚠️'}</span>
                         </div>
                     `;
                     
                     // Display reasons
                     const reasonsDiv = document.getElementById('phish-reasons');
                     reasonsDiv.innerHTML = '';
-                    if (frontendResult.reasons && frontendResult.reasons.length > 0) {
-                        frontendResult.reasons.forEach(reason => {
+                    if (result.reasons && result.reasons.length > 0) {
+                        result.reasons.forEach(reason => {
                             const reasonEl = document.createElement('div');
                             reasonEl.style.cssText = 'padding:8px; border-left:3px solid ' + color + '; margin:5px 0; background:rgba(255,255,255,0.05);';
                             reasonEl.textContent = '• ' + reason;
@@ -2438,10 +2300,7 @@
                     document.getElementById('user-pass-fill').style.width = (score*20) + '%';
                     document.getElementById('user-pass-fill').style.background = color;
                     
-                    // Show time to crack
-                    const timeToCrackDiv = document.getElementById('user-pass-time-to-crack');
-                    const timeToCrack = calculateTimeToCrack(input);
-                    timeToCrackDiv.innerHTML = `<strong>⏱️ Time to Crack:</strong> ${timeToCrack}`;
+
                     
                     const checksDiv = document.getElementById('user-pass-checks');
                     checksDiv.innerHTML = '';
@@ -2540,34 +2399,36 @@
                 // Hide previous result
                 document.getElementById('user-phish-result').classList.add('hidden');
                 
-                // First check trusted domains and detect phishing on frontend for detailed info
-                let frontendResult = checkUrl(url);
-                if (!frontendResult) {
-                    frontendResult = detectPhishing(url);
-                }
-                
-                // Also send to backend to save to DB
-                await apiRequest('/tools/phishing-scan', {
+                // Get scan result from backend
+                const backendResult = await apiRequest('/tools/phishing-scan', {
                     method: 'POST',
                     body: JSON.stringify({ url, userId: currentUser?.id })
                 });
                 
-                if (frontendResult) {
+                let result;
+                if (backendResult && backendResult.url) {
+                    result = backendResult;
+                } else {
+                    // Fallback to frontend-only detection
+                    result = checkUrl(url) || detectPhishing(url);
+                }
+                
+                if (result) {
                     let color;
-                    if (frontendResult.status === 'LIKELY SAFE') {
+                    if (result.status === 'SAFE' || result.status === 'LIKELY SAFE') {
                         color = 'var(--success)';
-                    } else if (frontendResult.status === 'SUSPICIOUS') {
+                    } else if (result.status === 'SUSPICIOUS') {
                         color = 'var(--warning)';
                     } else {
                         color = 'var(--danger)';
                     }
                     
-                    document.getElementById('user-phish-status').textContent = frontendResult.status;
+                    document.getElementById('user-phish-status').textContent = result.status;
                     document.getElementById('user-phish-status').style.color = color;
-                    document.getElementById('user-phish-score').textContent = frontendResult.score + '% RISK';
+                    document.getElementById('user-phish-score').textContent = result.score + '% RISK';
                     
                     // Calculate security score (reverse of risk score)
-                    const securityScore = 100 - frontendResult.score;
+                    const securityScore = 100 - result.score;
                     document.getElementById('user-phish-score-fill').style.width = securityScore + '%';
                     document.getElementById('user-phish-score-fill').style.background = color;
                     
@@ -2581,8 +2442,20 @@
                     // Generate domain details
                     const domainDetails = document.getElementById('user-phish-domain-details');
                     const sslValid = url.toLowerCase().startsWith('https://');
-                    const domainAge = getDomainAge(domain);
-                    const blacklistStatus = getBlacklistStatus(domain, frontendResult.score);
+                    
+                    // Simple blacklist check without the function
+                    let blacklistColor = 'var(--success)';
+                    let blacklistText = 'Clean';
+                    let blacklistIcon = '✅';
+                    if (result.score >= 70) {
+                        blacklistColor = 'var(--danger)';
+                        blacklistText = 'Likely Blacklisted';
+                        blacklistIcon = '⚠️';
+                    } else if (result.score >= 40) {
+                        blacklistColor = 'var(--warning)';
+                        blacklistText = 'Under Review';
+                        blacklistIcon = '⏳';
+                    }
                     
                     domainDetails.innerHTML = `
                         <div style="display:flex; justify-content:space-between; margin:5px 0;">
@@ -2594,24 +2467,20 @@
                             <span style="color: ${sslValid ? 'var(--success)' : 'var(--danger)'}">${sslValid ? 'Valid ✅' : 'Invalid ❌'}</span>
                         </div>
                         <div style="display:flex; justify-content:space-between; margin:5px 0;">
-                            <span>Domain Age:</span>
-                            <span style="color: ${domainAge >= 5 ? 'var(--success)' : 'var(--warning)'}">${domainAge} years ${domainAge >= 5 ? '✅' : '⚠️'}</span>
-                        </div>
-                        <div style="display:flex; justify-content:space-between; margin:5px 0;">
                             <span>Blacklist Status:</span>
-                            <span style="color: ${blacklistStatus.color}">${blacklistStatus.status} ${blacklistStatus.icon}</span>
+                            <span style="color: ${blacklistColor}">${blacklistText} ${blacklistIcon}</span>
                         </div>
                         <div style="display:flex; justify-content:space-between; margin:5px 0;">
                             <span>Risk Score:</span>
-                            <span style="color: ${frontendResult.score < 30 ? 'var(--success)' : frontendResult.score < 60 ? 'var(--warning)' : 'var(--danger)'}">${frontendResult.score}/100 ${frontendResult.score < 30 ? '✅' : '⚠️'}</span>
+                            <span style="color: ${result.score < 30 ? 'var(--success)' : result.score < 60 ? 'var(--warning)' : 'var(--danger)'}">${result.score}/100 ${result.score < 30 ? '✅' : '⚠️'}</span>
                         </div>
                     `;
                     
                     // Display reasons
                     const reasonsDiv = document.getElementById('user-phish-reasons');
                     reasonsDiv.innerHTML = '';
-                    if (frontendResult.reasons && frontendResult.reasons.length > 0) {
-                        frontendResult.reasons.forEach(reason => {
+                    if (result.reasons && result.reasons.length > 0) {
+                        result.reasons.forEach(reason => {
                             const reasonEl = document.createElement('div');
                             reasonEl.style.cssText = 'padding:8px; border-left:3px solid ' + color + '; margin:5px 0; background:rgba(255,255,255,0.05);';
                             reasonEl.textContent = '• ' + reason;
